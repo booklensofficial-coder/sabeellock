@@ -502,7 +502,7 @@ class QuranLockService : Service() {
                 canvas.drawRoundRect(cardRect, cornerRadius, cornerRadius, scrimPaint)
 
                 val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE
+                    this.style = Paint.Style.STROKE
                     strokeWidth = (width * 0.0025f).coerceAtLeast(2f)
                     color = Color.argb(42, 255, 255, 255)
                 }

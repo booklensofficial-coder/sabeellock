@@ -476,26 +476,40 @@ export default function App() {
                           ? nativeQuranStatus.hasSavedBackground
                             ? 'Active. Using your saved Quran lock background.'
                             : 'Active. Using default dark theme.'
-                          : 'Preview active. Auto-lock updates run in the Android APK.'
+                          : apkAvailable
+                            ? 'Install the Android APK below for automatic verse rotation on lock.'
+                            : 'Preview active. Auto-lock updates run in the Android APK.'
                         : 'Shows a new 2-line Arabic verse and transliteration each lock.'}
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={quranAutoEnabled}
-                    aria-label="Auto-Change Quran Verse on Every Lock"
-                    disabled={togglingQuran}
-                    onClick={handleToggleQuranAuto}
-                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors disabled:bg-zinc-700 ${quranAutoEnabled ? 'bg-emerald-500' : 'bg-zinc-600'
-                      }`}
-                  >
-                    <span
-                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${quranAutoEnabled ? 'translate-x-6' : 'translate-x-1'
+                  <div className="flex shrink-0 items-center gap-2">
+                    {!isNative && apkAvailable && (
+                      <button
+                        type="button"
+                        onClick={triggerApkDownload}
+                        className="inline-flex min-h-8 touch-manipulation items-center rounded-lg border border-emerald-400/50 bg-[#162922] px-2.5 py-1 text-xs font-semibold text-emerald-100 transition hover:bg-[#1e382e] active:scale-95"
+                      >
+                        Get APK
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={quranAutoEnabled}
+                      aria-label="Auto-Change Quran Verse on Every Lock"
+                      disabled={togglingQuran}
+                      onClick={handleToggleQuranAuto}
+                      className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors disabled:bg-zinc-700 ${quranAutoEnabled ? 'bg-emerald-500' : 'bg-zinc-600'
                         }`}
-                    />
-                  </button>
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${quranAutoEnabled ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                      />
+                    </button>
+                  </div>
                 </div>
 
                 {isNative &&
