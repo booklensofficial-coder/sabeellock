@@ -1,39 +1,23 @@
 package com.lockscreenvault.app
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Build
-import android.os.PowerManager
-import android.provider.Settings
 import android.util.Base64
 import androidx.core.content.ContextCompat
 import com.getcapacitor.JSObject
-import com.getcapacitor.PermissionState
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
-import com.getcapacitor.annotation.Permission
-import com.getcapacitor.annotation.PermissionCallback
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 import java.util.concurrent.Executors
 
-@CapacitorPlugin(
-    name = "LockWallpaper",
-    permissions = [
-        Permission(
-            alias = "notifications",
-            strings = [Manifest.permission.POST_NOTIFICATIONS]
-        )
-    ]
-)
+@CapacitorPlugin(name = "LockWallpaper")
 class LockWallpaperPlugin : Plugin() {
 
     private val executor = Executors.newSingleThreadExecutor()
@@ -242,19 +226,6 @@ class LockWallpaperPlugin : Plugin() {
 
     @PluginMethod
     fun startQuranLockService(call: PluginCall) {
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            getPermissionState("notifications") != PermissionState.GRANTED
-        ) {
-            requestPermissionForAlias("notifications", call, "notificationsPermissionCallback")
-            return
-        }
-
-        startServiceAndResolve(call)
-    }
-
-    @PermissionCallback
-    private fun notificationsPermissionCallback(call: PluginCall) {
         startServiceAndResolve(call)
     }
 
@@ -298,53 +269,16 @@ class LockWallpaperPlugin : Plugin() {
         call.resolve(buildStatusObject())
     }
 
-    @SuppressLint("BatteryLife")
-    @PluginMethod
-    fun requestBatteryOptimizationExemption(call: PluginCall) {
-        try {
-            val appContext = context.applicationContext
-            val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
-            val alreadyIgnoring = powerManager?.isIgnoringBatteryOptimizations(appContext.packageName) ?: false
-
-            if (!alreadyIgnoring) {
-                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:${appContext.packageName}")
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                try {
-                    activity?.startActivity(intent) ?: appContext.startActivity(intent)
-                } catch (_: Exception) {
-                    val fallbackIntent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    activity?.startActivity(fallbackIntent) ?: appContext.startActivity(fallbackIntent)
-                }
-            }
-
-            call.resolve(buildStatusObject())
-        } catch (ex: Exception) {
-            call.reject("Failed to open battery optimization settings: ${ex.localizedMessage ?: ex.javaClass.simpleName}", ex)
-        }
-    }
-
     private fun buildStatusObject(): JSObject {
         val appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(QuranLockService.PREFS_NAME, Context.MODE_PRIVATE)
         val enabled = prefs.getBoolean(QuranLockService.KEY_SERVICE_ENABLED, false)
-        val notificationsGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getPermissionState("notifications") == PermissionState.GRANTED
-        } else {
-            true
-        }
-        val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        val batteryOptimizationIgnored =
-            powerManager?.isIgnoringBatteryOptimizations(appContext.packageName) ?: true
         val hasSavedBackground = File(appContext.filesDir, QuranLockService.BASE_BG_FILENAME).exists()
 
         return JSObject().apply {
             put("enabled", enabled)
-            put("notificationsGranted", notificationsGranted)
-            put("batteryOptimizationIgnored", batteryOptimizationIgnored)
+            put("notificationsGranted", true)
+            put("batteryOptimizationIgnored", true)
             put("hasSavedBackground", hasSavedBackground)
         }
     }

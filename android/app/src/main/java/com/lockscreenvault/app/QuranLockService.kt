@@ -23,7 +23,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.os.IBinder
-import android.os.PowerManager
+import android.os.SystemClock
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
@@ -59,38 +59,29 @@ class QuranLockService : Service() {
 
     private val executor = Executors.newSingleThreadExecutor()
     private var receiverRegistered = false
+    private var lastScreenOffUpdateElapsedMs = 0L
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
-                val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
-                val wakeLock = powerManager?.newWakeLock(
-                    PowerManager.PARTIAL_WAKE_LOCK,
-                    "$TAG::ScreenOffRender"
-                )?.apply {
-                    setReferenceCounted(false)
-                    acquire(5_000L)
-                }
+            if (intent?.action != Intent.ACTION_SCREEN_OFF) return
 
-                executor.execute {
-                    try {
-                        val savedTarget = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                            .getString(KEY_WALLPAPER_TARGET, "lock") ?: "lock"
-                        applyVerseWallpaper(
-                            applicationContext,
-                            advanceIndex = true,
-                            target = savedTarget
-                        )
-                    } catch (ex: Exception) {
-                        Log.e(TAG, "Failed to update Quran lock wallpaper on screen off", ex)
-                    } finally {
-                        if (wakeLock?.isHeld == true) {
-                            try {
-                                wakeLock.release()
-                            } catch (_: Exception) {
-                            }
-                        }
-                    }
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastScreenOffUpdateElapsedMs < MIN_UPDATE_INTERVAL_MS) {
+                return
+            }
+            lastScreenOffUpdateElapsedMs = now
+
+            executor.execute {
+                try {
+                    val savedTarget = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .getString(KEY_WALLPAPER_TARGET, "lock") ?: "lock"
+                    applyVerseWallpaper(
+                        applicationContext,
+                        advanceIndex = true,
+                        target = savedTarget
+                    )
+                } catch (ex: Exception) {
+                    Log.e(TAG, "Failed to update Quran lock wallpaper on screen off", ex)
                 }
             }
         }
@@ -135,12 +126,14 @@ class QuranLockService : Service() {
 
     private fun createSilentNotificationChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
+        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Quran Lock Screen",
+            "Background Lock Sync",
             NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "Keeps offline Quran verse lock screen updates active"
+            description = "Silent low-power lock screen sync"
+            lockscreenVisibility = Notification.VISIBILITY_SECRET
             setShowBadge(false)
             enableLights(false)
             enableVibration(false)
@@ -161,12 +154,15 @@ class QuranLockService : Service() {
         )
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Quran Lock Screen Active")
-            .setContentText("Updating lock screen verse each time you lock")
+            .setContentTitle("SabeelLock")
+            .setContentText("Background sync ready")
             .setSmallIcon(applicationInfo.icon)
             .setOngoing(true)
             .setSilent(true)
+            .setShowWhen(false)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(pendingIntent)
             .build()
@@ -184,6 +180,7 @@ class QuranLockService : Service() {
 
     companion object {
         private const val TAG = "QuranLockService"
+        private const val MIN_UPDATE_INTERVAL_MS = 4_000L
         const val PREFS_NAME = "quran_lock_prefs"
         const val KEY_SERVICE_ENABLED = "service_enabled"
         const val KEY_LAST_VERSE_INDEX = "last_verse_index"
@@ -198,9 +195,16 @@ class QuranLockService : Service() {
         const val KEY_STYLE_TEXT_SHADOW = "style_text_shadow"
         const val BASE_BG_FILENAME = "quran_base_background.jpg"
         private const val VERSES_ASSET_PATH = "public/data/quran_verses.json"
-        private const val ARABIC_FONT_ASSET_PATH = "fonts/Amiri-Regular.ttf"
-        private const val CHANNEL_ID = "quran_lock_service_channel"
+        private const val ARABIC_FONT_ASSET_PATH = "public/fonts/Amiri-Regular.ttf"
+        private const val LEGACY_CHANNEL_ID = "quran_lock_service_channel"
+        private const val CHANNEL_ID = "quran_lock_silent_v2"
         private const val NOTIFICATION_ID = 4101
+
+        @Volatile
+        private var cachedVerses: List<QuranVerse>? = null
+
+        @Volatile
+        private var cachedArabicTypeface: Typeface? = null
 
         fun applyVerseWallpaper(
             context: Context,
@@ -228,7 +232,7 @@ class QuranLockService : Service() {
                 val verse = verses[targetIndex]
                 val (screenW, screenH) = getScreenResolution(appContext)
 
-                outputBitmap = Bitmap.createBitmap(screenW, screenH, Bitmap.Config.ARGB_8888)
+                outputBitmap = Bitmap.createBitmap(screenW, screenH, Bitmap.Config.RGB_565)
                 val canvas = Canvas(outputBitmap)
 
                 baseBitmap = loadSavedBaseBitmap(appContext, screenW, screenH)
@@ -258,6 +262,7 @@ class QuranLockService : Service() {
         }
 
         private fun loadVersesFromAssets(context: Context): List<QuranVerse> {
+            cachedVerses?.let { return it }
             val jsonText = context.assets.open(VERSES_ASSET_PATH).bufferedReader(Charsets.UTF_8).use {
                 it.readText()
             }
@@ -274,6 +279,7 @@ class QuranLockService : Service() {
                     )
                 )
             }
+            cachedVerses = result
             return result
         }
 
@@ -318,7 +324,7 @@ class QuranLockService : Service() {
 
             val decodeOpts = BitmapFactory.Options().apply {
                 inSampleSize = sampleSize
-                inPreferredConfig = Bitmap.Config.ARGB_8888
+                inPreferredConfig = Bitmap.Config.RGB_565
             }
             return BitmapFactory.decodeFile(file.absolutePath, decodeOpts)
         }
@@ -417,8 +423,10 @@ class QuranLockService : Service() {
                 "bold-sans" -> Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
                 "serif" -> Typeface.create(Typeface.SERIF, Typeface.BOLD)
                 "mono" -> Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-                else -> try {
-                    Typeface.createFromAsset(context.assets, ARABIC_FONT_ASSET_PATH)
+                else -> cachedArabicTypeface ?: try {
+                    Typeface.createFromAsset(context.assets, ARABIC_FONT_ASSET_PATH).also {
+                        cachedArabicTypeface = it
+                    }
                 } catch (_: Exception) {
                     Typeface.DEFAULT
                 }

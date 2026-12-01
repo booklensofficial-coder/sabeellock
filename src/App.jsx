@@ -135,12 +135,7 @@ export default function App() {
       });
 
       if (nextValue) {
-        showAppToast(
-          'success',
-          status.notificationsGranted
-            ? 'Quran on Every Lock activated'
-            : 'Service started. Please allow notifications.'
-        );
+        showAppToast('success', 'Quran on Every Lock active');
       } else {
         showAppToast('success', 'Quran on Every Lock paused');
       }
@@ -148,18 +143,6 @@ export default function App() {
       showAppToast('error', error?.message || 'Could not update Quran Lock Service');
     } finally {
       setTogglingQuran(false);
-    }
-  };
-
-  const handleRequestBatteryExemption = async () => {
-    try {
-      const status = await LockWallpaper.requestBatteryOptimizationExemption();
-      setNativeQuranStatus((prev) => ({
-        ...prev,
-        batteryOptimizationIgnored: Boolean(status.batteryOptimizationIgnored),
-      }));
-    } catch (error) {
-      showAppToast('error', error?.message || 'Could not open battery settings');
     }
   };
 
@@ -511,33 +494,6 @@ export default function App() {
                     </button>
                   </div>
                 </div>
-
-                {isNative &&
-                  quranAutoEnabled &&
-                  (!nativeQuranStatus.notificationsGranted ||
-                    !nativeQuranStatus.batteryOptimizationIgnored) && (
-                    <div className="flex flex-wrap items-center gap-2 border-t border-zinc-700 pt-2">
-                      {!nativeQuranStatus.notificationsGranted && (
-                        <button
-                          type="button"
-                          onClick={() => LockWallpaper.startQuranLockService().then(syncNativeQuranStatus)}
-                          className="inline-flex min-h-9 touch-manipulation items-center rounded-lg border border-amber-400/50 bg-amber-950/60 px-3 py-1 text-xs font-medium text-amber-100 transition hover:bg-amber-900/70 active:scale-95"
-                        >
-                          Allow Notifications
-                        </button>
-                      )}
-
-                      {!nativeQuranStatus.batteryOptimizationIgnored && (
-                        <button
-                          type="button"
-                          onClick={handleRequestBatteryExemption}
-                          className="inline-flex min-h-9 touch-manipulation items-center rounded-lg border border-emerald-400/50 bg-[#162922] px-3 py-1 text-xs font-medium text-emerald-100 transition hover:bg-[#1e382e] active:scale-95"
-                        >
-                          Exempt Battery Optimization
-                        </button>
-                      )}
-                    </div>
-                  )}
               </div>
             </>
           )}
