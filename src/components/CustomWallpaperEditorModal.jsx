@@ -18,6 +18,7 @@ import {
   COLOR_PRESETS,
   FONT_PRESETS,
   POSITION_PRESETS,
+  applyWallpaperInBrowser,
   computeTextVerticalPercent,
   renderCustomWallpaperToBase64,
 } from '../utils/customWallpaperCanvas';
@@ -171,17 +172,38 @@ export default function CustomWallpaperEditorModal({
       textShadowEnabled,
     });
 
-  const handleSetWallpaper = async (target) => {
-    if (!isNative) {
-      showToastMessage(
-        'success',
-        'Alignment and style saved. Open the Android APK to set on your lock screen.'
-      );
-      return;
+  const currentVerse = verses.length > 0 ? verses[verseIndex % verses.length] : null;
+  const handleCycleVerse = () => {
+    if (verses.length > 0) {
+      setVerseIndex((prev) => (prev + 1) % verses.length);
     }
+  };
 
+  const handleSetWallpaper = async (target) => {
     try {
       setBusyAction(target);
+      if (!isNative) {
+        const result = await applyWallpaperInBrowser({
+          imageSrc: photoUrl,
+          customQuote: {
+            text,
+            fontId,
+            textColor,
+            fontSize,
+            positionId,
+            verticalOffset,
+            textShadowEnabled,
+          },
+          verse: showQuranPreview ? currentVerse : null,
+          quranStyle: style,
+          target,
+        });
+        if (result.toastMessage) {
+          showToastMessage('success', result.toastMessage);
+        }
+        return;
+      }
+
       await LockWallpaper.saveQuranStyle(style);
       if (photoUrl) {
         const base64Image = await renderCanvasDataUrl();
@@ -205,13 +227,6 @@ export default function CustomWallpaperEditorModal({
       showToastMessage('error', error?.message || 'Failed to set wallpaper');
     } finally {
       setBusyAction(null);
-    }
-  };
-
-  const currentVerse = verses.length > 0 ? verses[verseIndex % verses.length] : null;
-  const handleCycleVerse = () => {
-    if (verses.length > 0) {
-      setVerseIndex((prev) => (prev + 1) % verses.length);
     }
   };
 

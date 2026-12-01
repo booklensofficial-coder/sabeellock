@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import LockWallpaper from '../plugins/lockWallpaper';
+import { applyWallpaperInBrowser } from '../utils/customWallpaperCanvas';
 import { useQuranVerses } from '../utils/quranVerses';
 import AndroidLockOverlay from './AndroidLockOverlay';
 import QuranVerseOverlay from './QuranVerseOverlay';
@@ -64,17 +65,29 @@ export default function LockScreenPreviewModal({
 
   if (!wallpaper) return null;
 
-  const handleSetWallpaper = async (target) => {
-    if (!isNative) {
-      showToastMessage(
-        'success',
-        'Preview mode: Open the Android APK to set wallpaper and update verses on lock'
-      );
-      return;
+  const currentVerse = verses.length > 0 ? verses[verseIndex % verses.length] : null;
+  const handleCycleVerse = () => {
+    if (verses.length > 0) {
+      setVerseIndex((prev) => (prev + 1) % verses.length);
     }
+  };
 
+  const handleSetWallpaper = async (target) => {
     try {
       setApplyingTarget(target);
+      if (!isNative) {
+        const result = await applyWallpaperInBrowser({
+          imageSrc: wallpaper.image,
+          verse: currentVerse,
+          quranStyle,
+          target,
+        });
+        if (result.toastMessage) {
+          showToastMessage('success', result.toastMessage);
+        }
+        return;
+      }
+
       if (quranStyle) {
         await LockWallpaper.saveQuranStyle(quranStyle);
       }
@@ -95,13 +108,6 @@ export default function LockScreenPreviewModal({
       showToastMessage('error', error?.message || 'Could not apply wallpaper');
     } finally {
       setApplyingTarget(null);
-    }
-  };
-
-  const currentVerse = verses.length > 0 ? verses[verseIndex % verses.length] : null;
-  const handleCycleVerse = () => {
-    if (verses.length > 0) {
-      setVerseIndex((prev) => (prev + 1) % verses.length);
     }
   };
 
