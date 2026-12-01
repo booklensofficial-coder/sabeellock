@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Menu, X } from 'lucide-react';
 import wallpapersData from './data/wallpapers.json';
 import { APK_DOWNLOAD_URL } from './config';
-import { isAndroidMobileBrowser } from './utils/platform';
+import { isMobileWebBrowser, isStandaloneApp } from './utils/platform';
 import { loadSavedQuranStyle, saveQuranStyleLocally } from './utils/quranStyle';
 import LockWallpaper from './plugins/lockWallpaper';
 import CategoryTabs from './components/CategoryTabs';
@@ -33,9 +33,10 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isNotFound, setIsNotFound] = useState(() => !isKnownRoute(window.location.pathname));
   const [quranStyle, setQuranStyle] = useState(() => loadSavedQuranStyle());
-  const [showApkBanner, setShowApkBanner] = useState(() => isAndroidMobileBrowser());
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [showApkBanner, setShowApkBanner] = useState(() => isMobileWebBrowser());
   const [showApkGuide, setShowApkGuide] = useState(false);
-  const [apkDownloadError, setApkDownloadError] = useState('');
+  const [apkAvailable, setApkAvailable] = useState(false);
   const [quranAutoEnabled, setQuranAutoEnabled] = useState(() => {
     if (Capacitor.isNativePlatform()) return false;
     try {
@@ -192,36 +193,71 @@ export default function App() {
     setSelectedWallpaperId(filteredWallpapers[nextIndex].id);
   };
 
-  const triggerApkDownload = async () => {
-    setApkDownloadError('');
-    try {
-      const response = await fetch(APK_DOWNLOAD_URL, { method: 'HEAD' });
-      const contentType = response.headers.get('content-type') || '';
-      if (!response.ok || contentType.includes('text/html')) {
-        setApkDownloadError(
-          'The APK file is not hosted at /downloads/lock-screen-vault.apk yet. Compile the APK via Android Studio first.'
-        );
-        return;
-      }
+  useEffect(() => {
+    if (isStandaloneApp()) return undefined;
 
-      const link = document.createElement('a');
-      link.href = APK_DOWNLOAD_URL;
-      link.download = APK_DOWNLOAD_URL.split('/').pop() || 'lock-screen-vault.apk';
-      link.rel = 'noopener noreferrer';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      showAppToast('success', 'APK download started');
-    } catch {
-      setApkDownloadError(
-        'Could not reach the APK download URL. Ensure the APK file is hosted cleanly.'
-      );
-    }
+    const handleBeforeInstallPrompt = (event) => {
+      event.preventDefault();
+      setDeferredPrompt(event);
+      setShowApkBanner(true);
+    };
+
+    const handleAppInstalled = () => {
+      setDeferredPrompt(null);
+      setShowApkBanner(false);
+      setShowApkGuide(false);
+      showAppToast('success', 'SabeelLock installed to your home screen');
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    fetch(APK_DOWNLOAD_URL, { method: 'HEAD' })
+      .then((res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && !contentType.includes('text/html')) {
+          setApkAvailable(true);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const triggerApkDownload = () => {
+    const link = document.createElement('a');
+    link.href = APK_DOWNLOAD_URL;
+    link.download = APK_DOWNLOAD_URL.split('/').pop() || 'sabeellock.apk';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showAppToast('success', 'APK download started');
   };
 
-  const handleInstallApk = () => {
+  const triggerNativeBrowserInstall = async () => {
+    if (!deferredPrompt) return false;
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    setDeferredPrompt(null);
+    if (choice?.outcome === 'accepted') {
+      setShowApkBanner(false);
+      setShowApkGuide(false);
+      showAppToast('success', 'Installing SabeelLock');
+      return true;
+    }
+    return false;
+  };
+
+  const handleInstallApk = async () => {
+    if (deferredPrompt) {
+      await triggerNativeBrowserInstall();
+      return;
+    }
     setShowApkGuide(true);
-    triggerApkDownload();
   };
 
   const handleGoHome = () => {
@@ -603,12 +639,14 @@ export default function App() {
           />
         )}
 
-      {/* 2-step Android APK install instructions modal */}
+      {/* Browser Install instructions modal */}
       <ApkInstallGuideModal
         open={showApkGuide}
         onClose={() => setShowApkGuide(false)}
-        onRetryDownload={triggerApkDownload}
-        downloadError={apkDownloadError}
+        canNativePrompt={Boolean(deferredPrompt)}
+        onTriggerNativePrompt={triggerNativeBrowserInstall}
+        apkAvailable={apkAvailable}
+        onDownloadApk={triggerApkDownload}
       />
     </div>
   );

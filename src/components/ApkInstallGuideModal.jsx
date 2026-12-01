@@ -1,12 +1,17 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { isIOSBrowser } from '../utils/platform';
 
 export default function ApkInstallGuideModal({
   open,
   onClose,
-  onRetryDownload,
-  downloadError = '',
+  canNativePrompt = false,
+  onTriggerNativePrompt,
+  apkAvailable = false,
+  onDownloadApk,
 }) {
+  const isIOS = isIOSBrowser();
+
   useEffect(() => {
     if (!open) return undefined;
 
@@ -39,12 +44,10 @@ export default function ApkInstallGuideModal({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="apk-guide-title" className="text-base font-semibold text-white">
-              Installing the Android App
+              Install SabeelLock
             </h2>
             <p className="mt-0.5 text-xs text-zinc-300">
-              {downloadError
-                ? 'APK download check'
-                : 'Your APK download has started. Follow 2 quick steps:'}
+              Add SabeelLock to your home screen in 2 taps for instant offline use.
             </p>
           </div>
 
@@ -58,12 +61,6 @@ export default function ApkInstallGuideModal({
           </button>
         </div>
 
-        {downloadError && (
-          <div className="mt-4 rounded-2xl border border-amber-400/50 bg-[#2b1f0b] p-3 text-xs text-amber-100">
-            {downloadError}
-          </div>
-        )}
-
         <ol className="mt-5 space-y-3">
           <li className="flex gap-3.5 rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-sm font-bold text-emerald-300">
@@ -71,11 +68,20 @@ export default function ApkInstallGuideModal({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-white">
-                Tap &ldquo;Open&rdquo; on the downloaded APK
+                {isIOS ? 'Tap the Share button in Safari' : 'Open your browser menu'}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                Once the download completes, tap <strong className="text-white">Open</strong> in
-                your browser banner or notification shade.
+                {isIOS ? (
+                  <>
+                    Tap the <strong className="text-white">Share</strong> icon at the bottom of
+                    Safari.
+                  </>
+                ) : (
+                  <>
+                    Tap the three-dots <strong className="text-white">Menu</strong> button in the
+                    top corner of Chrome or Edge.
+                  </>
+                )}
               </p>
             </div>
           </li>
@@ -86,30 +92,45 @@ export default function ApkInstallGuideModal({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-white">
-                Allow &ldquo;Install unknown apps&rdquo;
+                {isIOS ? 'Tap "Add to Home Screen"' : 'Tap "Install app" or "Add to Home screen"'}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                If Android asks for permission, tap <strong className="text-white">Settings</strong>,
-                enable <strong className="text-white">Allow from this source</strong>, then tap{' '}
-                <strong className="text-white">Install</strong>.
+                Confirm <strong className="text-white">Install</strong> to add SabeelLock directly
+                to your phone like a native app.
               </p>
             </div>
           </li>
         </ol>
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <button
-            type="button"
-            onClick={onRetryDownload}
-            className="inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#272b33] active:scale-[0.98]"
-          >
-            Retry Download
-          </button>
+          {canNativePrompt && (
+            <button
+              type="button"
+              onClick={onTriggerNativePrompt}
+              className="inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+            >
+              Install Now
+            </button>
+          )}
+
+          {apkAvailable && (
+            <button
+              type="button"
+              onClick={onDownloadApk}
+              className="inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#272b33] active:scale-[0.98]"
+            >
+              Download Android APK
+            </button>
+          )}
 
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+            className={`inline-flex min-h-11 flex-1 touch-manipulation items-center justify-center rounded-xl px-4 py-2.5 text-xs font-semibold transition active:scale-[0.98] ${
+              canNativePrompt
+                ? 'border border-zinc-700 bg-[#1d2026] text-white hover:bg-[#272b33]'
+                : 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
+            }`}
           >
             Got It
           </button>
