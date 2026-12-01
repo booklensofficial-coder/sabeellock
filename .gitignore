@@ -1,0 +1,31 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Signing keys & credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+google-services.json
+local.properties
+
+# Android build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/.idea/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log

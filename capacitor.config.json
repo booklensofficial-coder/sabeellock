@@ -1,0 +1,10 @@
+{
+  "appId": "com.lockscreenvault.app",
+  "appName": "SabeelLock",
+  "webDir": "dist",
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

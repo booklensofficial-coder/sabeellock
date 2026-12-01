@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sandstone-arch",
+    "title": "Sandstone Twilight Arch",
+    "category": "Minimal",
+    "image": "/wallpapers/minimal-arch.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "amoled-crescent",
+    "title": "Golden Crescent Dust",
+    "category": "Amoled",
+    "image": "/wallpapers/amoled-crescent.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "nocturnal-dunes",
+    "title": "Nocturnal Milky Way Dunes",
+    "category": "Nature",
+    "image": "/wallpapers/nature-dunes.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "emerald-silk",
+    "title": "Emerald Obsidian Silk",
+    "category": "Abstract",
+    "image": "/wallpapers/abstract-emerald.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "slate-lattice",
+    "title": "Slate Star Lattice",
+    "category": "Minimal",
+    "image": "/wallpapers/minimal-geometry.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "amoled-aurora",
+    "title": "Midnight Ridge Aurora",
+    "category": "Amoled",
+    "image": "/wallpapers/amoled-aurora.jpg",
+    "aspectRatio": "9:16"
+  }
+]
