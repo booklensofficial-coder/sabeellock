@@ -33,7 +33,9 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isNotFound, setIsNotFound] = useState(() => !isKnownRoute(window.location.pathname));
   const [quranStyle, setQuranStyle] = useState(() => loadSavedQuranStyle());
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [deferredPrompt, setDeferredPrompt] = useState(() =>
+    typeof window !== 'undefined' ? window.__sabeelInstallPrompt || null : null
+  );
   const [showApkBanner, setShowApkBanner] = useState(() => isMobileWebBrowser());
   const [showApkGuide, setShowApkGuide] = useState(false);
   const [apkAvailable, setApkAvailable] = useState(false);
@@ -196,13 +198,20 @@ export default function App() {
   useEffect(() => {
     if (isStandaloneApp()) return undefined;
 
+    if (window.__sabeelInstallPrompt) {
+      setDeferredPrompt(window.__sabeelInstallPrompt);
+      setShowApkBanner(true);
+    }
+
     const handleBeforeInstallPrompt = (event) => {
       event.preventDefault();
+      window.__sabeelInstallPrompt = event;
       setDeferredPrompt(event);
       setShowApkBanner(true);
     };
 
     const handleAppInstalled = () => {
+      window.__sabeelInstallPrompt = null;
       setDeferredPrompt(null);
       setShowApkBanner(false);
       setShowApkGuide(false);
@@ -239,9 +248,11 @@ export default function App() {
   };
 
   const triggerNativeBrowserInstall = async () => {
-    if (!deferredPrompt) return false;
-    deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
+    const promptEvent = deferredPrompt || window.__sabeelInstallPrompt;
+    if (!promptEvent) return false;
+    promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    window.__sabeelInstallPrompt = null;
     setDeferredPrompt(null);
     if (choice?.outcome === 'accepted') {
       setShowApkBanner(false);
@@ -253,7 +264,7 @@ export default function App() {
   };
 
   const handleInstallApk = async () => {
-    if (deferredPrompt) {
+    if (deferredPrompt || window.__sabeelInstallPrompt) {
       await triggerNativeBrowserInstall();
       return;
     }

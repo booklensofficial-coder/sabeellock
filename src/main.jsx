@@ -9,14 +9,15 @@ import '@fontsource/outfit/700.css';
 import './index.css';
 import App from './App.jsx';
 
-if (
-  typeof window !== 'undefined' &&
-  'serviceWorker' in navigator &&
-  !Capacitor.isNativePlatform()
-) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+if (typeof window !== 'undefined' && !Capacitor.isNativePlatform()) {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    window.__sabeelInstallPrompt = event;
   });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
 }
 
 createRoot(document.getElementById('root')).render(
