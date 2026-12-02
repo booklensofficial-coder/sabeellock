@@ -250,6 +250,7 @@ function drawQuranVerseOnCanvas(ctx, verse, quranStyle) {
   const scale = CANVAS_WIDTH / 390;
   const arabicPx = Math.round(style.fontSize * scale);
   const translitPx = Math.round(Math.max(11, style.fontSize * 0.56) * scale);
+  const meaningPx = Math.round(Math.max(10.5, style.fontSize * 0.52) * scale);
   const refPx = Math.round(Math.max(10, style.fontSize * 0.48) * scale);
 
   const cardWidth = Math.round(CANVAS_WIDTH * 0.86);
@@ -269,10 +270,17 @@ function drawQuranVerseOnCanvas(ctx, verse, quranStyle) {
     : [];
   const translitLineH = translitPx * 1.4;
 
+  ctx.font = `400 ${meaningPx}px "Outfit", system-ui, sans-serif`;
+  const meaningLines = verse.translation
+    ? wrapTextLines(ctx, verse.translation, innerWidth)
+    : [];
+  const meaningLineH = meaningPx * 1.38;
+
   const refHeight = verse.reference ? refPx * 1.5 : 0;
   const contentHeight =
     arabicLines.length * arabicLineH +
     (translitLines.length > 0 ? 12 * scale + translitLines.length * translitLineH : 0) +
+    (meaningLines.length > 0 ? 8 * scale + meaningLines.length * meaningLineH : 0) +
     (refHeight > 0 ? 14 * scale + refHeight : 0);
 
   const cardHeight = Math.round(contentHeight + padY * 2);
@@ -303,6 +311,7 @@ function drawQuranVerseOnCanvas(ctx, verse, quranStyle) {
 
   const isDarkText = style.textColor.toLowerCase() === '#18181b';
   const translitColor = isDarkText ? 'rgba(24, 24, 27, 0.9)' : '#f4f4f5';
+  const meaningColor = isDarkText ? 'rgba(24, 24, 27, 0.78)' : '#d4d4d8';
   const refColor = isDarkText ? '#065f46' : '#6ee7b7';
 
   if (style.textShadow) {
@@ -333,8 +342,25 @@ function drawQuranVerseOnCanvas(ctx, verse, quranStyle) {
     });
   }
 
+  if (meaningLines.length > 0) {
+    const prevHalfH = translitLines.length > 0 ? translitLineH / 2 : arabicLineH / 2;
+    cursorY += 8 * scale - prevHalfH + meaningLineH / 2;
+    ctx.font = `400 ${meaningPx}px "Outfit", system-ui, sans-serif`;
+    ctx.fillStyle = meaningColor;
+    meaningLines.forEach((line) => {
+      ctx.fillText(line, textX, cursorY);
+      cursorY += meaningLineH;
+    });
+  }
+
   if (verse.reference) {
-    cursorY += (translitLines.length > 0 ? 14 * scale - translitLineH / 2 : 14 * scale - arabicLineH / 2) + refHeight / 2;
+    const prevHalfH =
+      meaningLines.length > 0
+        ? meaningLineH / 2
+        : translitLines.length > 0
+          ? translitLineH / 2
+          : arabicLineH / 2;
+    cursorY += 14 * scale - prevHalfH + refHeight / 2;
     ctx.font = `600 ${refPx}px "Outfit", system-ui, sans-serif`;
     ctx.fillStyle = refColor;
     ctx.fillText(verse.reference, textX, cursorY);

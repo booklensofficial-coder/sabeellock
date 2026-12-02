@@ -9,7 +9,8 @@ function isValidVerseEntry(entry) {
     typeof entry === 'object' &&
     typeof entry.arabic === 'string' &&
     typeof entry.transliteration === 'string' &&
-    typeof entry.reference === 'string'
+    typeof entry.reference === 'string' &&
+    (entry.translation === undefined || typeof entry.translation === 'string')
   );
 }
 

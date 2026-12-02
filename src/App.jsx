@@ -462,7 +462,7 @@ export default function App() {
                           : apkAvailable
                             ? 'Install the Android APK below for automatic verse rotation on lock.'
                             : 'Preview active. Auto-lock updates run in the Android APK.'
-                        : 'Shows a new 2-line Arabic verse and transliteration each lock.'}
+                        : 'Shows an Arabic verse, transliteration, and meaning each lock.'}
                     </p>
                   </div>
 

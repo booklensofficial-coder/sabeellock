@@ -38,12 +38,16 @@ export default function QuranVerseOverlay({
   const translitFontPx = compact
     ? Math.max(8.5, Math.round(style.fontSize * 0.43))
     : Math.max(11, Math.round(style.fontSize * 0.56));
+  const meaningFontPx = compact
+    ? Math.max(8, Math.round(style.fontSize * 0.39))
+    : Math.max(10.5, Math.round(style.fontSize * 0.52));
   const refFontPx = compact
     ? Math.max(8, Math.round(style.fontSize * 0.38))
     : Math.max(10, Math.round(style.fontSize * 0.48));
 
   const isDarkText = style.textColor.toLowerCase() === '#18181b';
   const translitColor = isDarkText ? 'rgba(24, 24, 27, 0.9)' : '#f4f4f5';
+  const meaningColor = isDarkText ? 'rgba(24, 24, 27, 0.78)' : '#d4d4d8';
   const refColor = isDarkText ? '#065f46' : '#6ee7b7';
   const textShadowStyle = style.textShadow
     ? isDarkText
@@ -95,6 +99,20 @@ export default function QuranVerseOverlay({
         >
           {verse.transliteration}
         </p>
+
+        {verse.translation && (
+          <p
+            style={{
+              color: meaningColor,
+              fontSize: `${meaningFontPx}px`,
+              lineHeight: 1.38,
+              marginTop: compact ? '3px' : '5px',
+              textShadow: textShadowStyle,
+            }}
+          >
+            {verse.translation}
+          </p>
+        )}
 
         <div
           className={`flex items-center gap-2 ${footerJustifyClass}`}

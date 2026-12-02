@@ -43,6 +43,7 @@ class QuranLockService : Service() {
         val id: Int,
         val arabic: String,
         val transliteration: String,
+        val translation: String,
         val reference: String
     )
 
@@ -275,6 +276,7 @@ class QuranLockService : Service() {
                         id = item.optInt("id", i + 1),
                         arabic = item.getString("arabic"),
                         transliteration = item.getString("transliteration"),
+                        translation = item.optString("translation", ""),
                         reference = item.getString("reference")
                     )
                 )
@@ -416,6 +418,7 @@ class QuranLockService : Service() {
             }
             val isDarkText = style.textColor.equals("#18181b", ignoreCase = true)
             val translitColor = if (isDarkText) Color.argb(215, 24, 24, 27) else Color.parseColor("#E4E4E7")
+            val meaningColor = if (isDarkText) Color.argb(190, 24, 24, 27) else Color.parseColor("#D4D4D8")
             val refColor = if (isDarkText) Color.parseColor("#065F46") else Color.parseColor("#6EE7B7")
             val shadowColor = if (isDarkText) Color.argb(120, 255, 255, 255) else Color.argb(190, 0, 0, 0)
 
@@ -450,6 +453,15 @@ class QuranLockService : Service() {
                 }
             }
 
+            val meaningPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = meaningColor
+                textSize = width * 0.0285f * sizeScale
+                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+                if (style.textShadow) {
+                    setShadowLayer(5f, 0f, 2f, shadowColor)
+                }
+            }
+
             val refPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = refColor
                 textSize = width * 0.025f * sizeScale
@@ -474,6 +486,17 @@ class QuranLockService : Service() {
                 .setIncludePad(false)
                 .build()
 
+            val meaningLayout = if (verse.translation.isNotBlank()) {
+                StaticLayout.Builder
+                    .obtain(verse.translation, 0, verse.translation.length, meaningPaint, textMaxWidth)
+                    .setAlignment(resolveLayoutAlignment(verse.translation, style.alignment))
+                    .setLineSpacing(0f, 1.25f)
+                    .setIncludePad(false)
+                    .build()
+            } else {
+                null
+            }
+
             val refLayout = StaticLayout.Builder
                 .obtain(verse.reference, 0, verse.reference.length, refPaint, textMaxWidth)
                 .setAlignment(resolveLayoutAlignment(verse.reference, style.alignment))
@@ -481,12 +504,15 @@ class QuranLockService : Service() {
                 .build()
 
             val gapArabicToTranslit = height * 0.016f
-            val gapTranslitToRef = height * 0.012f
+            val gapTranslitToMeaning = if (meaningLayout != null) height * 0.010f else 0f
+            val gapMeaningToRef = height * 0.012f
 
             val contentHeight = arabicLayout.height +
                 gapArabicToTranslit +
                 translitLayout.height +
-                gapTranslitToRef +
+                gapTranslitToMeaning +
+                (meaningLayout?.height ?: 0) +
+                gapMeaningToRef +
                 refLayout.height
             val cardHeight = contentHeight + (innerPadY * 2f)
 
@@ -532,7 +558,18 @@ class QuranLockService : Service() {
             translitLayout.draw(canvas)
             canvas.restore()
 
-            cursorY += translitLayout.height + gapTranslitToRef
+            cursorY += translitLayout.height + gapTranslitToMeaning
+
+            if (meaningLayout != null) {
+                canvas.save()
+                canvas.translate(textLeft, cursorY)
+                meaningLayout.draw(canvas)
+                canvas.restore()
+
+                cursorY += meaningLayout.height
+            }
+
+            cursorY += gapMeaningToRef
 
             canvas.save()
             canvas.translate(textLeft, cursorY)
