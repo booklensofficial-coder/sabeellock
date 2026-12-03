@@ -40,5 +40,215 @@
     "category": "Amoled",
     "image": "/wallpapers/amoled-aurora.jpg",
     "aspectRatio": "9:16"
+  },
+  {
+    "id": "minimal-mihrab",
+    "title": "Limestone Mihrab Alcove",
+    "category": "Minimal",
+    "image": "/wallpapers/minimal-mihrab.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "amoled-kaaba-night",
+    "title": "Sacred Haram Starlight",
+    "category": "Amoled",
+    "image": "/wallpapers/amoled-kaaba-night.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "nature-fajr-oasis",
+    "title": "Fajr Date Palm Oasis",
+    "category": "Nature",
+    "image": "/wallpapers/nature-fajr-oasis.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "abstract-lapis-zellige",
+    "title": "Sapphire Gold Zellige",
+    "category": "Abstract",
+    "image": "/wallpapers/abstract-lapis-zellige.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "minimal-courtyard",
+    "title": "Andalusian Marble Arches",
+    "category": "Minimal",
+    "image": "/wallpapers/minimal-courtyard.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "amoled-brass-arabesque",
+    "title": "Obsidian Brass Arabesque",
+    "category": "Amoled",
+    "image": "/wallpapers/amoled-brass-arabesque.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "nature-night-olive",
+    "title": "Moonlit Olive Hillside",
+    "category": "Nature",
+    "image": "/wallpapers/nature-night-olive.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "abstract-crimson-arabesque",
+    "title": "Garnet Rosette Filigree",
+    "category": "Abstract",
+    "image": "/wallpapers/abstract-crimson-arabesque.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "minimal-lantern",
+    "title": "Brass Fanous Glow",
+    "category": "Minimal",
+    "image": "/wallpapers/minimal-lantern.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "amoled-madinah-domes",
+    "title": "Nocturnal Madinah Domes",
+    "category": "Amoled",
+    "image": "/wallpapers/amoled-madinah-domes.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "nature-golden-horizon",
+    "title": "Sandstone Sanctuary Dunes",
+    "category": "Nature",
+    "image": "/wallpapers/nature-golden-horizon.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "abstract-mother-of-pearl",
+    "title": "Obsidian Pearl Girih",
+    "category": "Abstract",
+    "image": "/wallpapers/abstract-mother-of-pearl.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "minimal-dome",
+    "title": "Pearl Mosque Finial",
+    "category": "Minimal",
+    "image": "/wallpapers/minimal-dome.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "amoled-emerald-crescent",
+    "title": "Verdant Hilal Dust",
+    "category": "Amoled",
+    "image": "/wallpapers/amoled-emerald-crescent.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "nature-cypress-mist",
+    "title": "Maghrib Cypress Mist",
+    "category": "Nature",
+    "image": "/wallpapers/nature-cypress-mist.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "abstract-celadon-arch",
+    "title": "Jade Muqarnas Vault",
+    "category": "Abstract",
+    "image": "/wallpapers/abstract-celadon-arch.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "nature-cedar-stars",
+    "title": "Levant Cedar Starlight",
+    "category": "Nature",
+    "image": "/wallpapers/nature-cedar-stars.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "abstract-bronze-astrolabe",
+    "title": "Celestial Brass Astrolabe",
+    "category": "Abstract",
+    "image": "/wallpapers/abstract-bronze-astrolabe.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-tawakkul",
+    "title": "Trust Allah's Timing",
+    "category": "Typography",
+    "image": "/wallpapers/typo-tawakkul.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-ease",
+    "title": "With Hardship Comes Ease",
+    "category": "Typography",
+    "image": "/wallpapers/typo-ease.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-near",
+    "title": "Quiet Prayers Heard",
+    "category": "Typography",
+    "image": "/wallpapers/typo-near.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-enough",
+    "title": "Allah Is Sufficient",
+    "category": "Typography",
+    "image": "/wallpapers/typo-enough.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-broken-heart",
+    "title": "Healing for the Heart",
+    "category": "Typography",
+    "image": "/wallpapers/typo-broken-heart.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-gratitude",
+    "title": "Alhamdulillah Peace",
+    "category": "Typography",
+    "image": "/wallpapers/typo-gratitude.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-dua",
+    "title": "Nothing Too Heavy for Dua",
+    "category": "Typography",
+    "image": "/wallpapers/typo-dua.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-mercy",
+    "title": "Hope in His Mercy",
+    "category": "Typography",
+    "image": "/wallpapers/typo-mercy.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-peace",
+    "title": "Hearts Find True Rest",
+    "category": "Typography",
+    "image": "/wallpapers/typo-peace.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-future",
+    "title": "Never Forsaken (Ad-Duha)",
+    "category": "Typography",
+    "image": "/wallpapers/typo-future.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-patience",
+    "title": "Sabr Brings Victory",
+    "category": "Typography",
+    "image": "/wallpapers/typo-patience.jpg",
+    "aspectRatio": "9:16"
+  },
+  {
+    "id": "typo-light",
+    "title": "Light Upon Light",
+    "category": "Typography",
+    "image": "/wallpapers/typo-light.jpg",
+    "aspectRatio": "9:16"
   }
 ]

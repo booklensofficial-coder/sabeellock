@@ -54,6 +54,14 @@
         </provider>
     </application>
 
+    <!-- Allow opening user-chosen UPI payment apps for voluntary Sadaqah -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" />
+        </intent>
+    </queries>
+
     <!-- Permissions (Strictly Offline: No INTERNET permission) -->
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />

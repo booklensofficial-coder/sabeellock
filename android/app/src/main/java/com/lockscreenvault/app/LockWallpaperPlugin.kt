@@ -1,9 +1,11 @@
 package com.lockscreenvault.app
 
 import android.app.WallpaperManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
 import android.util.Base64
 import androidx.core.content.ContextCompat
@@ -267,6 +269,30 @@ class LockWallpaperPlugin : Plugin() {
     @PluginMethod
     fun getQuranLockStatus(call: PluginCall) {
         call.resolve(buildStatusObject())
+    }
+
+    @PluginMethod
+    fun openUpiPayment(call: PluginCall) {
+        val upiUri = call.getString("upiUri")
+        if (upiUri.isNullOrBlank() || !upiUri.startsWith("upi://pay?")) {
+            call.reject("Invalid UPI payment URI")
+            return
+        }
+
+        try {
+            val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse(upiUri))
+            val chooser = Intent.createChooser(viewIntent, "Pay Sadaqah with UPI").apply {
+                if (activity == null) {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            }
+            activity?.startActivity(chooser) ?: context.applicationContext.startActivity(chooser)
+            call.resolve(JSObject().apply { put("success", true) })
+        } catch (_: ActivityNotFoundException) {
+            call.reject("No UPI app found on this device. Scan the QR code instead.")
+        } catch (ex: Exception) {
+            call.reject("Could not open UPI app: ${ex.localizedMessage ?: ex.javaClass.simpleName}", ex)
+        }
     }
 
     private fun buildStatusObject(): JSObject {

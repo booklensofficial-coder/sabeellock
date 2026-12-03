@@ -5,3 +5,6 @@
 export const APK_DOWNLOAD_URL = '/downloads/sabeellock.apk';
 
 export const DONATE_QR_IMAGE = '/donate/upi-qr.jpg';
+
+export const WEBSITE_UPI_ID = 'firoz.nadaf@ptyes';
+export const WEBSITE_UPI_PAYEE = 'SabeelLock';

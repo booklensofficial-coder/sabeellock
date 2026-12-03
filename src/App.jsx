@@ -3,41 +3,41 @@ import { Capacitor } from '@capacitor/core';
 import { Menu, X } from 'lucide-react';
 import wallpapersData from './data/wallpapers.json';
 import { APK_DOWNLOAD_URL } from './config';
-import { isMobileWebBrowser, isStandaloneApp } from './utils/platform';
+import { isStandaloneApp } from './utils/platform';
 import { loadSavedQuranStyle, saveQuranStyleLocally } from './utils/quranStyle';
 import LockWallpaper from './plugins/lockWallpaper';
 import CategoryTabs from './components/CategoryTabs';
 import WallpaperGrid from './components/WallpaperGrid';
 import LockScreenPreviewModal from './components/LockScreenPreviewModal';
 import CustomWallpaperEditorModal from './components/CustomWallpaperEditorModal';
-import DonateModal from './components/DonateModal';
+import DonatePage from './components/DonatePage';
 import PrivacyPolicyModal from './components/PrivacyPolicyModal';
-import ApkInstallBanner from './components/ApkInstallBanner';
-import ApkInstallGuideModal from './components/ApkInstallGuideModal';
+import SupportMissionSection from './components/SupportMissionSection';
 import NotFoundPage from './components/NotFoundPage';
 import StatusToast from './components/StatusToast';
 
-const CATEGORIES = ['All', 'Minimal', 'Amoled', 'Nature', 'Abstract'];
+const CATEGORIES = ['All', 'Minimal', 'Amoled', 'Nature', 'Abstract', 'Typography'];
 const QURAN_TOGGLE_STORAGE_KEY = 'quran_auto_lock_enabled';
 
+function isDonateRoute(pathname) {
+  return pathname === '/donate' || pathname === '/donate/';
+}
+
 function isKnownRoute(pathname) {
-  return pathname === '/' || pathname === '/index.html';
+  return pathname === '/' || pathname === '/index.html' || isDonateRoute(pathname);
 }
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedWallpaperId, setSelectedWallpaperId] = useState(null);
   const [showCustomEditor, setShowCustomEditor] = useState(false);
-  const [showDonateModal, setShowDonateModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isDonatePage, setIsDonatePage] = useState(
+    () => !Capacitor.isNativePlatform() && isDonateRoute(window.location.pathname)
+  );
   const [isNotFound, setIsNotFound] = useState(() => !isKnownRoute(window.location.pathname));
   const [quranStyle, setQuranStyle] = useState(() => loadSavedQuranStyle());
-  const [deferredPrompt, setDeferredPrompt] = useState(() =>
-    typeof window !== 'undefined' ? window.__sabeelInstallPrompt || null : null
-  );
-  const [showApkBanner, setShowApkBanner] = useState(() => isMobileWebBrowser());
-  const [showApkGuide, setShowApkGuide] = useState(false);
   const [apkAvailable, setApkAvailable] = useState(false);
   const [quranAutoEnabled, setQuranAutoEnabled] = useState(() => {
     if (Capacitor.isNativePlatform()) return false;
@@ -181,29 +181,6 @@ export default function App() {
   useEffect(() => {
     if (isStandaloneApp()) return undefined;
 
-    if (window.__sabeelInstallPrompt) {
-      setDeferredPrompt(window.__sabeelInstallPrompt);
-      setShowApkBanner(true);
-    }
-
-    const handleBeforeInstallPrompt = (event) => {
-      event.preventDefault();
-      window.__sabeelInstallPrompt = event;
-      setDeferredPrompt(event);
-      setShowApkBanner(true);
-    };
-
-    const handleAppInstalled = () => {
-      window.__sabeelInstallPrompt = null;
-      setDeferredPrompt(null);
-      setShowApkBanner(false);
-      setShowApkGuide(false);
-      showAppToast('success', 'SabeelLock installed to your home screen');
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', handleAppInstalled);
-
     fetch(APK_DOWNLOAD_URL, { method: 'HEAD' })
       .then((res) => {
         const contentType = res.headers.get('content-type') || '';
@@ -212,11 +189,6 @@ export default function App() {
         }
       })
       .catch(() => {});
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', handleAppInstalled);
-    };
   }, []);
 
   const triggerApkDownload = () => {
@@ -230,50 +202,42 @@ export default function App() {
     showAppToast('success', 'APK download started');
   };
 
-  const triggerNativeBrowserInstall = async () => {
-    const promptEvent = deferredPrompt || window.__sabeelInstallPrompt;
-    if (!promptEvent) return false;
-    promptEvent.prompt();
-    const choice = await promptEvent.userChoice;
-    window.__sabeelInstallPrompt = null;
-    setDeferredPrompt(null);
-    if (choice?.outcome === 'accepted') {
-      setShowApkBanner(false);
-      setShowApkGuide(false);
-      showAppToast('success', 'Installing SabeelLock');
-      return true;
-    }
-    return false;
-  };
-
-  const handleInstallApk = async () => {
-    if (deferredPrompt || window.__sabeelInstallPrompt) {
-      await triggerNativeBrowserInstall();
-      return;
-    }
-    setShowApkGuide(true);
-  };
-
   const handleGoHome = () => {
-    if (isNotFound) {
+    if (!isNative && (isNotFound || isDonatePage)) {
       window.history.pushState({}, '', '/');
-      setIsNotFound(false);
     }
+    setIsNotFound(false);
+    setIsDonatePage(false);
     setActiveCategory('All');
     setSelectedWallpaperId(null);
     setShowCustomEditor(false);
-    setShowDonateModal(false);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenDonate = () => {
+    setMobileMenuOpen(false);
+    setSelectedWallpaperId(null);
+    setShowCustomEditor(false);
+    setShowPrivacyModal(false);
+    if (!isNative && !isDonateRoute(window.location.pathname)) {
+      window.history.pushState({}, '', '/donate');
+    }
+    setIsNotFound(false);
+    setIsDonatePage(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   useEffect(() => {
+    if (isNative) return undefined;
     const handlePopState = () => {
-      setIsNotFound(!isKnownRoute(window.location.pathname));
+      const path = window.location.pathname;
+      setIsNotFound(!isKnownRoute(path));
+      setIsDonatePage(isDonateRoute(path));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [isNative]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
@@ -291,7 +255,7 @@ export default function App() {
       document.title = 'Privacy Policy and Licenses | SabeelLock';
     } else if (showCustomEditor) {
       document.title = 'Create Custom Wallpaper | SabeelLock';
-    } else if (showDonateModal) {
+    } else if (isDonatePage) {
       document.title = 'Support and Donate | SabeelLock';
     } else if (selectedWallpaper) {
       document.title = `${selectedWallpaper.title} | SabeelLock`;
@@ -300,7 +264,7 @@ export default function App() {
     } else {
       document.title = 'SabeelLock: Every click leads to the way of Allah';
     }
-  }, [isNotFound, showPrivacyModal, showCustomEditor, showDonateModal, selectedWallpaper, activeCategory]);
+  }, [isNotFound, isDonatePage, showPrivacyModal, showCustomEditor, selectedWallpaper, activeCategory]);
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0b0c0e] text-zinc-100">
@@ -340,7 +304,7 @@ export default function App() {
             <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
               <button
                 type="button"
-                onClick={() => setShowDonateModal(true)}
+                onClick={handleOpenDonate}
                 className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full border border-rose-400/50 bg-[#2a171e] px-4 py-2 text-xs font-semibold text-rose-100 transition hover:bg-[#381e27] active:scale-95 sm:text-sm"
               >
                 Donate
@@ -404,10 +368,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setShowDonateModal(true);
-                }}
+                onClick={handleOpenDonate}
                 className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-rose-400/50 bg-[#2a171e] px-3 py-2 text-xs font-semibold text-rose-100 active:scale-95"
               >
                 Donate
@@ -437,7 +398,7 @@ export default function App() {
             </nav>
           )}
 
-          {!isNotFound && (
+          {!isNotFound && !isDonatePage && (
             <>
               <CategoryTabs
                 categories={CATEGORIES}
@@ -504,25 +465,27 @@ export default function App() {
         <StatusToast toast={appToast} />
       </div>
 
-      {/* Main Content or 404 Page */}
+      {/* Main Content, Donate Page, or 404 Page */}
       {isNotFound ? (
         <div id="main-content">
           <NotFoundPage onGoHome={handleGoHome} />
         </div>
+      ) : isDonatePage ? (
+        <DonatePage onBack={handleGoHome} />
       ) : (
         <main id="main-content" className="relative mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
           <WallpaperGrid
             wallpapers={filteredWallpapers}
             onSelect={(wallpaper) => setSelectedWallpaperId(wallpaper.id)}
           />
+          {!isNative && (
+            <SupportMissionSection onDonate={handleOpenDonate} />
+          )}
         </main>
       )}
 
       {/* Mobile-Optimized Footer */}
-      <footer
-        className={`border-t border-zinc-800 bg-[#111317] px-4 py-6 sm:px-6 lg:px-8 ${showApkBanner ? 'pb-28' : 'pb-8'
-          }`}
-      >
+      <footer className="border-t border-zinc-800 bg-[#111317] px-4 py-6 pb-8 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
           <div>
             <button
@@ -554,7 +517,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setShowDonateModal(true)}
+              onClick={handleOpenDonate}
               className="min-h-10 touch-manipulation px-2 transition hover:text-rose-300"
             >
               Donate
@@ -596,38 +559,10 @@ export default function App() {
         onBackgroundSaved={syncNativeQuranStatus}
       />
 
-      {/* Donate UPI QR Modal */}
-      <DonateModal
-        open={showDonateModal}
-        onClose={() => setShowDonateModal(false)}
-      />
-
       {/* Privacy Policy and Licenses Modal */}
       <PrivacyPolicyModal
         open={showPrivacyModal}
         onClose={() => setShowPrivacyModal(false)}
-      />
-
-      {/* Android mobile browser APK install prompt */}
-      {showApkBanner &&
-        !selectedWallpaper &&
-        !showCustomEditor &&
-        !showDonateModal &&
-        !showPrivacyModal && (
-          <ApkInstallBanner
-            onInstall={handleInstallApk}
-            onDismiss={() => setShowApkBanner(false)}
-          />
-        )}
-
-      {/* Browser Install instructions modal */}
-      <ApkInstallGuideModal
-        open={showApkGuide}
-        onClose={() => setShowApkGuide(false)}
-        canNativePrompt={Boolean(deferredPrompt)}
-        onTriggerNativePrompt={triggerNativeBrowserInstall}
-        apkAvailable={apkAvailable}
-        onDownloadApk={triggerApkDownload}
       />
     </div>
   );
