@@ -40,14 +40,17 @@ function WallpaperCard({ wallpaper, index, onSelect }) {
   );
 }
 
-export default function WallpaperGrid({ wallpapers, onSelect }) {
+export default function WallpaperGrid({
+  wallpapers,
+  onSelect,
+  emptyTitle = 'No wallpapers in this category',
+  emptySubtitle = 'Select another filter tab to browse your collection.',
+}) {
   if (wallpapers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-700 bg-[#14161a] px-6 py-16 text-center">
-        <p className="text-base font-medium text-white">No wallpapers in this category</p>
-        <p className="mt-1 text-sm text-zinc-300">
-          Select another filter tab to browse your collection.
-        </p>
+        <p className="text-base font-medium text-white">{emptyTitle}</p>
+        <p className="mt-1 text-sm text-zinc-300">{emptySubtitle}</p>
       </div>
     );
   }

@@ -1,6 +1,12 @@
 import { useRef } from 'react';
 
-export default function CategoryTabs({ categories, activeCategory, onSelect, counts }) {
+export default function CategoryTabs({
+  categories,
+  activeCategory,
+  onSelect,
+  counts,
+  allLabel = 'All',
+}) {
   const tabRefs = useRef([]);
 
   const handleKeyDown = (event, index) => {
@@ -35,7 +41,7 @@ export default function CategoryTabs({ categories, activeCategory, onSelect, cou
                 : 'border border-zinc-700 bg-[#14161a] text-zinc-200 hover:border-zinc-500 hover:bg-[#1c1f24] hover:text-white'
             }`}
           >
-            <span>{category}</span>
+            <span>{category === 'All' ? allLabel : category}</span>
             <span
               className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                 isActive

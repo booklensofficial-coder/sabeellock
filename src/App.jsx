@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Menu, X } from 'lucide-react';
+import { Languages, Menu, X } from 'lucide-react';
 import wallpapersData from './data/wallpapers.json';
-import { APK_DOWNLOAD_URL } from './config';
-import { isStandaloneApp } from './utils/platform';
+import { loadWebsiteLanguage, saveWebsiteLanguage, WEBSITE_COPY } from './i18n/websiteCopy';
 import { loadSavedQuranStyle, saveQuranStyleLocally } from './utils/quranStyle';
 import LockWallpaper from './plugins/lockWallpaper';
 import CategoryTabs from './components/CategoryTabs';
@@ -23,8 +22,17 @@ function isDonateRoute(pathname) {
   return pathname === '/donate' || pathname === '/donate/';
 }
 
+function isWallpapersRoute(pathname) {
+  return pathname === '/wallpapers' || pathname === '/wallpapers/';
+}
+
 function isKnownRoute(pathname) {
-  return pathname === '/' || pathname === '/index.html' || isDonateRoute(pathname);
+  return (
+    pathname === '/' ||
+    pathname === '/index.html' ||
+    isDonateRoute(pathname) ||
+    isWallpapersRoute(pathname)
+  );
 }
 
 export default function App() {
@@ -36,9 +44,11 @@ export default function App() {
   const [isDonatePage, setIsDonatePage] = useState(
     () => !Capacitor.isNativePlatform() && isDonateRoute(window.location.pathname)
   );
+  const [isWallpapersPage, setIsWallpapersPage] = useState(
+    () => !Capacitor.isNativePlatform() && isWallpapersRoute(window.location.pathname)
+  );
   const [isNotFound, setIsNotFound] = useState(() => !isKnownRoute(window.location.pathname));
   const [quranStyle, setQuranStyle] = useState(() => loadSavedQuranStyle());
-  const [apkAvailable, setApkAvailable] = useState(false);
   const [quranAutoEnabled, setQuranAutoEnabled] = useState(() => {
     if (Capacitor.isNativePlatform()) return false;
     try {
@@ -48,6 +58,9 @@ export default function App() {
       return true;
     }
   });
+  const [webLang, setWebLang] = useState(() =>
+    loadWebsiteLanguage(Capacitor.isNativePlatform())
+  );
   const [nativeQuranStatus, setNativeQuranStatus] = useState({
     notificationsGranted: true,
     batteryOptimizationIgnored: true,
@@ -57,11 +70,25 @@ export default function App() {
   const [appToast, setAppToast] = useState(null);
   const toastTimerRef = useRef(null);
   const isNative = Capacitor.isNativePlatform();
+  const copy = WEBSITE_COPY[isNative ? 'en' : webLang] || WEBSITE_COPY.en;
 
   const showAppToast = (type, message) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setAppToast({ type, message });
     toastTimerRef.current = setTimeout(() => setAppToast(null), 3200);
+  };
+
+  const handleToggleWebLang = () => {
+    if (isNative) return;
+    const nextLang = webLang === 'hinglish' ? 'en' : 'hinglish';
+    setWebLang(nextLang);
+    saveWebsiteLanguage(nextLang);
+    showAppToast(
+      'success',
+      nextLang === 'hinglish'
+        ? 'Website switched to Hinglish'
+        : 'Website switched to English'
+    );
   };
 
   useEffect(() => {
@@ -178,42 +205,49 @@ export default function App() {
     setSelectedWallpaperId(filteredWallpapers[nextIndex].id);
   };
 
-  useEffect(() => {
-    if (isStandaloneApp()) return undefined;
-
-    fetch(APK_DOWNLOAD_URL, { method: 'HEAD' })
-      .then((res) => {
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && !contentType.includes('text/html')) {
-          setApkAvailable(true);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const triggerApkDownload = () => {
-    const link = document.createElement('a');
-    link.href = APK_DOWNLOAD_URL;
-    link.download = APK_DOWNLOAD_URL.split('/').pop() || 'sabeellock.apk';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    showAppToast('success', 'APK download started');
-  };
-
   const handleGoHome = () => {
-    if (!isNative && (isNotFound || isDonatePage)) {
+    if (!isNative && (isNotFound || isDonatePage || isWallpapersRoute(window.location.pathname))) {
       window.history.pushState({}, '', '/');
     }
     setIsNotFound(false);
     setIsDonatePage(false);
+    setIsWallpapersPage(false);
     setActiveCategory('All');
     setSelectedWallpaperId(null);
     setShowCustomEditor(false);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const scrollToWallpapersSection = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      document.getElementById('wallpapers-section')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }, []);
+
+  const handleOpenWallpapers = () => {
+    if (isNative) {
+      handleGoHome();
+      return;
+    }
+    setMobileMenuOpen(false);
+    setSelectedWallpaperId(null);
+    setShowCustomEditor(false);
+    setShowPrivacyModal(false);
+    if (isDonatePage || isNotFound || !isWallpapersRoute(window.location.pathname)) {
+      window.history.pushState({}, '', '/wallpapers');
+    }
+    setIsNotFound(false);
+    setIsDonatePage(false);
+    setIsWallpapersPage(true);
+    scrollToWallpapersSection();
+  };
+
+  useEffect(() => {
+    if (!isNative && isWallpapersPage && !isDonatePage && !isNotFound) {
+      scrollToWallpapersSection();
+    }
+  }, [isNative, isWallpapersPage, isDonatePage, isNotFound, scrollToWallpapersSection]);
 
   const handleOpenDonate = () => {
     setMobileMenuOpen(false);
@@ -224,6 +258,7 @@ export default function App() {
       window.history.pushState({}, '', '/donate');
     }
     setIsNotFound(false);
+    setIsWallpapersPage(false);
     setIsDonatePage(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -234,6 +269,7 @@ export default function App() {
       const path = window.location.pathname;
       setIsNotFound(!isKnownRoute(path));
       setIsDonatePage(isDonateRoute(path));
+      setIsWallpapersPage(isWallpapersRoute(path));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -256,15 +292,20 @@ export default function App() {
     } else if (showCustomEditor) {
       document.title = 'Create Custom Wallpaper | SabeelLock';
     } else if (isDonatePage) {
-      document.title = 'Support and Donate | SabeelLock';
+      document.title = 'Earn Sadaqah | SabeelLock';
     } else if (selectedWallpaper) {
       document.title = `${selectedWallpaper.title} | SabeelLock`;
-    } else if (activeCategory !== 'All') {
+    } else if (!isNative && isWallpapersPage) {
+      document.title =
+        activeCategory !== 'All'
+          ? `${activeCategory} Wallpapers | SabeelLock`
+          : 'Wallpapers | SabeelLock';
+    } else if (isNative && activeCategory !== 'All') {
       document.title = `${activeCategory} Wallpapers | SabeelLock`;
     } else {
       document.title = 'SabeelLock: Every click leads to the way of Allah';
     }
-  }, [isNotFound, isDonatePage, showPrivacyModal, showCustomEditor, selectedWallpaper, activeCategory]);
+  }, [isNative, isNotFound, isDonatePage, isWallpapersPage, showPrivacyModal, showCustomEditor, selectedWallpaper, activeCategory]);
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-[#0b0c0e] text-zinc-100">
@@ -272,7 +313,7 @@ export default function App() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-zinc-950"
       >
-        Skip to content
+        {copy.skipToContent}
       </a>
       {/* Sticky header and filter bar */}
       <header className="sticky top-0 z-30 border-b border-zinc-800 bg-[#111317]">
@@ -295,19 +336,46 @@ export default function App() {
                   SabeelLock
                 </h1>
                 <p className="truncate text-xs text-zinc-300">
-                  Every click leads to the way of Allah
+                  {copy.tagline}
                 </p>
               </div>
             </button>
 
             {/* Desktop/Tablet Primary Actions */}
             <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={handleToggleWebLang}
+                  aria-pressed={webLang === 'hinglish'}
+                  aria-label={copy.nav.langSwitchAria}
+                  className={`inline-flex min-h-10 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition active:scale-95 sm:text-sm ${
+                    webLang === 'hinglish'
+                      ? 'border-emerald-400/60 bg-[#162922] text-emerald-100 hover:bg-[#1e382e]'
+                      : 'border-zinc-700 bg-[#1a1d22] text-zinc-100 hover:border-zinc-500 hover:bg-[#23272e]'
+                  }`}
+                >
+                  <Languages className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                  <span>{copy.nav.langSwitchButton}</span>
+                </button>
+              )}
+
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={handleOpenWallpapers}
+                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full border border-zinc-700 bg-[#1a1d22] px-4 py-2 text-xs font-semibold text-zinc-100 transition hover:border-zinc-500 hover:bg-[#23272e] active:scale-95 sm:text-sm"
+                >
+                  {copy.nav.wallpapers} ({wallpapersData.length})
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleOpenDonate}
                 className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full border border-rose-400/50 bg-[#2a171e] px-4 py-2 text-xs font-semibold text-rose-100 transition hover:bg-[#381e27] active:scale-95 sm:text-sm"
               >
-                Donate
+                {copy.nav.donate}
               </button>
 
               <button
@@ -315,18 +383,35 @@ export default function App() {
                 onClick={() => setShowCustomEditor(true)}
                 className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95 sm:text-sm"
               >
-                + Create Custom
+                {copy.nav.createCustom}
               </button>
             </div>
 
             {/* Mobile Compact Action + Hamburger Menu */}
             <div className="flex shrink-0 items-center gap-2 sm:hidden">
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={handleToggleWebLang}
+                  aria-pressed={webLang === 'hinglish'}
+                  aria-label={copy.nav.langSwitchAria}
+                  className={`inline-flex min-h-10 touch-manipulation items-center gap-1 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-semibold transition active:scale-95 ${
+                    webLang === 'hinglish'
+                      ? 'border-emerald-400/60 bg-[#162922] text-emerald-100'
+                      : 'border-zinc-700 bg-[#1a1d22] text-zinc-100'
+                  }`}
+                >
+                  <Languages className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  <span>{copy.nav.langSwitchButton}</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setShowCustomEditor(true)}
                 className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95"
               >
-                + Custom
+                {copy.nav.createShort}
               </button>
 
               <button
@@ -347,12 +432,24 @@ export default function App() {
               aria-label="Mobile menu"
               className="grid grid-cols-2 gap-2 rounded-2xl border border-zinc-700 bg-[#16191e] p-2.5 sm:hidden"
             >
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={handleGoHome}
+                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-white active:scale-95"
+                >
+                  {copy.nav.home}
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={handleGoHome}
+                onClick={isNative ? handleGoHome : handleOpenWallpapers}
                 className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-white active:scale-95"
               >
-                Gallery ({wallpapersData.length})
+                {isNative
+                  ? `${copy.nav.gallery} (${wallpapersData.length})`
+                  : `${copy.nav.wallpapers} (${wallpapersData.length})`}
               </button>
 
               <button
@@ -363,7 +460,7 @@ export default function App() {
                 }}
                 className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-emerald-500/50 bg-[#162922] px-3 py-2 text-xs font-semibold text-emerald-100 active:scale-95"
               >
-                + Create Custom
+                {copy.nav.createCustom}
               </button>
 
               <button
@@ -371,19 +468,21 @@ export default function App() {
                 onClick={handleOpenDonate}
                 className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-rose-400/50 bg-[#2a171e] px-3 py-2 text-xs font-semibold text-rose-100 active:scale-95"
               >
-                Donate
+                {copy.nav.donate}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleToggleQuranAuto();
-                }}
-                className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-white active:scale-95"
-              >
-                Quran Auto: {quranAutoEnabled ? 'On' : 'Off'}
-              </button>
+              {isNative && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleToggleQuranAuto();
+                  }}
+                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-white active:scale-95"
+                >
+                  Quran Auto: {quranAutoEnabled ? 'On' : 'Off'}
+                </button>
+              )}
 
               <button
                 type="button"
@@ -393,12 +492,12 @@ export default function App() {
                 }}
                 className="col-span-2 flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-zinc-200 active:scale-95"
               >
-                Privacy Policy and Licenses
+                {copy.nav.privacyFull}
               </button>
             </nav>
           )}
 
-          {!isNotFound && !isDonatePage && (
+          {isNative && !isNotFound && !isDonatePage && (
             <>
               <CategoryTabs
                 categories={CATEGORIES}
@@ -416,28 +515,14 @@ export default function App() {
                     </p>
                     <p className="truncate text-xs text-zinc-300">
                       {quranAutoEnabled
-                        ? isNative
-                          ? nativeQuranStatus.hasSavedBackground
-                            ? 'Active. Using your saved Quran lock background.'
-                            : 'Active. Using default dark theme.'
-                          : apkAvailable
-                            ? 'Install the Android APK below for automatic verse rotation on lock.'
-                            : 'Preview active. Auto-lock updates run in the Android APK.'
+                        ? nativeQuranStatus.hasSavedBackground
+                          ? 'Active. Using your saved Quran lock background.'
+                          : 'Active. Using default dark theme.'
                         : 'Shows an Arabic verse, transliteration, and meaning each lock.'}
                     </p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    {!isNative && apkAvailable && (
-                      <button
-                        type="button"
-                        onClick={triggerApkDownload}
-                        className="inline-flex min-h-8 touch-manipulation items-center rounded-lg border border-emerald-400/50 bg-[#162922] px-2.5 py-1 text-xs font-semibold text-emerald-100 transition hover:bg-[#1e382e] active:scale-95"
-                      >
-                        Get APK
-                      </button>
-                    )}
-
                     <button
                       type="button"
                       role="switch"
@@ -468,19 +553,74 @@ export default function App() {
       {/* Main Content, Donate Page, or 404 Page */}
       {isNotFound ? (
         <div id="main-content">
-          <NotFoundPage onGoHome={handleGoHome} />
+          <NotFoundPage onGoHome={handleGoHome} copy={copy.notFound} />
         </div>
       ) : isDonatePage ? (
-        <DonatePage onBack={handleGoHome} />
+        <DonatePage
+          onBack={handleGoHome}
+          copy={
+            isNative
+              ? { ...copy.donate, backButton: 'Back to Gallery' }
+              : copy.donate
+          }
+        />
+      ) : !isNative ? (
+        <main id="main-content" className="relative mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+          <SupportMissionSection
+            onDonate={handleOpenDonate}
+            onDownloadApk={() => showAppToast('success', 'APK download started')}
+            copy={copy.mission}
+          />
+
+          <section
+            id="wallpapers-section"
+            aria-labelledby="wallpapers-section-heading"
+            className="mt-6 scroll-mt-24 rounded-3xl border border-zinc-700 bg-[#14161a] p-6 sm:p-8"
+          >
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <span className="inline-flex items-center rounded-full border border-emerald-400/40 bg-[#162922] px-3 py-1 text-xs font-semibold text-emerald-200">
+                  {copy.wallpapersSection.badge}
+                </span>
+                <h2
+                  id="wallpapers-section-heading"
+                  className="mt-3 text-lg font-semibold tracking-tight text-white sm:text-xl"
+                >
+                  {copy.wallpapersSection.heading(wallpapersData.length)}
+                </h2>
+              </div>
+
+              <p className="text-xs text-zinc-300 sm:text-sm">
+                {copy.wallpapersSection.subtitle}
+              </p>
+            </div>
+
+            <div className="mt-5">
+              <CategoryTabs
+                categories={CATEGORIES}
+                activeCategory={activeCategory}
+                onSelect={setActiveCategory}
+                counts={categoryCounts}
+                allLabel={copy.wallpapersSection.allCategoryLabel}
+              />
+            </div>
+
+            <div className="mt-5">
+              <WallpaperGrid
+                wallpapers={filteredWallpapers}
+                onSelect={(wallpaper) => setSelectedWallpaperId(wallpaper.id)}
+                emptyTitle={copy.wallpapersSection.emptyTitle}
+                emptySubtitle={copy.wallpapersSection.emptySubtitle}
+              />
+            </div>
+          </section>
+        </main>
       ) : (
         <main id="main-content" className="relative mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
           <WallpaperGrid
             wallpapers={filteredWallpapers}
             onSelect={(wallpaper) => setSelectedWallpaperId(wallpaper.id)}
           />
-          {!isNative && (
-            <SupportMissionSection onDonate={handleOpenDonate} />
-          )}
         </main>
       )}
 
@@ -506,28 +646,37 @@ export default function App() {
               onClick={handleGoHome}
               className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
             >
-              Gallery
+              {isNative ? copy.nav.gallery : copy.nav.home}
             </button>
+            {!isNative && (
+              <button
+                type="button"
+                onClick={handleOpenWallpapers}
+                className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
+              >
+                {copy.nav.wallpapers}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowCustomEditor(true)}
               className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
             >
-              Create Custom
+              {copy.nav.createCustom.replace('+ ', '')}
             </button>
             <button
               type="button"
               onClick={handleOpenDonate}
               className="min-h-10 touch-manipulation px-2 transition hover:text-rose-300"
             >
-              Donate
+              {copy.nav.donate}
             </button>
             <button
               type="button"
               onClick={() => setShowPrivacyModal(true)}
               className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
             >
-              Privacy &amp; Licenses
+              {copy.nav.privacyShort}
             </button>
           </nav>
         </div>
@@ -563,6 +712,7 @@ export default function App() {
       <PrivacyPolicyModal
         open={showPrivacyModal}
         onClose={() => setShowPrivacyModal(false)}
+        copy={copy.privacy}
       />
     </div>
   );

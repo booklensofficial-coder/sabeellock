@@ -1,7 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import { WEBSITE_COPY } from '../i18n/websiteCopy';
 
-export default function PrivacyPolicyModal({ open, onClose }) {
+export default function PrivacyPolicyModal({
+  open,
+  onClose,
+  copy = WEBSITE_COPY.en.privacy,
+}) {
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
@@ -37,10 +42,10 @@ export default function PrivacyPolicyModal({ open, onClose }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="privacy-modal-title" className="text-base font-semibold text-white sm:text-lg">
-              Privacy Policy and Licenses
+              {copy.title}
             </h2>
             <p className="mt-0.5 text-xs text-zinc-300">
-              Effective December 1, 2026 | SabeelLock
+              {copy.effectiveDate}
             </p>
           </div>
 
@@ -48,7 +53,7 @@ export default function PrivacyPolicyModal({ open, onClose }) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close privacy policy and licenses"
+            aria-label={copy.closeAria}
             className="flex h-9 w-9 shrink-0 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1d2026] text-zinc-200 transition hover:bg-[#272b33] hover:text-white active:scale-90"
           >
             <X className="h-4 w-4" />
@@ -57,69 +62,46 @@ export default function PrivacyPolicyModal({ open, onClose }) {
 
         <div className="mt-5 space-y-4 text-xs leading-relaxed text-zinc-200 sm:text-sm">
           <section className="rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
-            <h3 className="text-sm font-semibold text-white">1. Zero Data Collection</h3>
+            <h3 className="text-sm font-semibold text-white">{copy.s1Title}</h3>
+            <p className="mt-1.5 text-zinc-300">{copy.s1Body}</p>
+          </section>
+
+          <section className="rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
+            <h3 className="text-sm font-semibold text-white">{copy.s2Title}</h3>
             <p className="mt-1.5 text-zinc-300">
-              SabeelLock does not collect, store, track, sell, or transmit any personal
-              information, analytics, device identifiers, or crash reports. There are no user
-              accounts, email lists, or backend servers.
+              {copy.s2BeforeCode}
+              <code className="text-emerald-300">INTERNET</code>
+              {copy.s2AfterCode}
             </p>
           </section>
 
           <section className="rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
-            <h3 className="text-sm font-semibold text-white">2. Offline Storage and Photos</h3>
-            <p className="mt-1.5 text-zinc-300">
-              The Android app removes the <code className="text-emerald-300">INTERNET</code>{' '}
-              permission completely. Any photo or custom text you select stays strictly on your
-              device and is saved only in local app storage if you choose to apply it to your
-              lock screen.
-            </p>
+            <h3 className="text-sm font-semibold text-white">{copy.s3Title}</h3>
+            <p className="mt-1.5 text-zinc-300">{copy.s3Body}</p>
           </section>
 
           <section className="rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
-            <h3 className="text-sm font-semibold text-white">3. Children&apos;s Privacy</h3>
-            <p className="mt-1.5 text-zinc-300">
-              Because this app collects no personal data from any user, no data is collected from
-              children under 13 (or any applicable minimum age in your region).
-            </p>
+            <h3 className="text-sm font-semibold text-white">{copy.s4Title}</h3>
+            <p className="mt-1.5 text-zinc-300">{copy.s4Body}</p>
           </section>
 
           <section className="rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
-            <h3 className="text-sm font-semibold text-white">4. Optional Support</h3>
-            <p className="mt-1.5 text-zinc-300">
-              All features in SabeelLock are free with no hidden fees or subscriptions.
-              Donations via the optional QR modal are completely voluntary and handled externally
-              by your own UPI app.
-            </p>
-          </section>
-
-          <section className="rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
-            <h3 className="text-sm font-semibold text-white">5. Font and Asset Licenses</h3>
+            <h3 className="text-sm font-semibold text-white">{copy.s5Title}</h3>
             <ul className="mt-1.5 list-disc space-y-1 pl-4 text-zinc-300">
-              <li>
-                <strong className="text-white">Amiri Arabic Font:</strong> SIL Open Font License
-                1.1 (OFL-1.1).
-              </li>
-              <li>
-                <strong className="text-white">Outfit Display Font:</strong> SIL Open Font License
-                1.1 (OFL-1.1).
-              </li>
-              <li>
-                <strong className="text-white">Wallpapers and App Icon:</strong> Original assets
-                created for this personal project.
-              </li>
-              <li>
-                <strong className="text-white">Third-Party SDKs:</strong> React, Capacitor, and
-                Lucide Icons only (MIT / ISC licenses). No ad or analytics SDKs.
-              </li>
+              {copy.s5Items.map((item) => (
+                <li key={item.label}>
+                  <strong className="text-white">{item.label}</strong> {item.text}
+                </li>
+              ))}
             </ul>
           </section>
 
           <section className="rounded-2xl border border-zinc-700 bg-[#1a1d22] p-4">
-            <h3 className="text-sm font-semibold text-white">6. Publisher Information</h3>
+            <h3 className="text-sm font-semibold text-white">{copy.s6Title}</h3>
             <p className="mt-1.5 text-zinc-300">
-              Published as a personal open/offline project (<strong className="text-white">SabeelLock</strong>).
-              Before distributing on Google Play Store, add your publisher name and public support
-              contact email here.
+              {copy.s6BeforeBrand}
+              <strong className="text-white">SabeelLock</strong>
+              {copy.s6AfterBrand}
             </p>
           </section>
         </div>
@@ -129,7 +111,7 @@ export default function PrivacyPolicyModal({ open, onClose }) {
           onClick={onClose}
           className="mt-5 inline-flex min-h-11 w-full touch-manipulation items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98]"
         >
-          Close
+          {copy.closeButton}
         </button>
       </div>
     </div>

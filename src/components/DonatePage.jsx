@@ -4,26 +4,10 @@ import QRCode from 'qrcode';
 import { ArrowLeft, BookOpen, Globe, ShieldCheck } from 'lucide-react';
 import LockWallpaper from '../plugins/lockWallpaper';
 import { WEBSITE_UPI_ID, WEBSITE_UPI_PAYEE } from '../config';
+import { WEBSITE_COPY } from '../i18n/websiteCopy';
 
 const AMOUNT_PRESETS = ['', '1', '51', '101', '251', '501'];
-
-const CHARITY_PILLARS = [
-  {
-    icon: Globe,
-    title: 'Launch on Google Play Store',
-    text: 'Helps cover store publishing so any Muslim anywhere can install SabeelLock safely with one tap.',
-  },
-  {
-    icon: BookOpen,
-    title: 'Full Quran (Roman & Hinglish)',
-    text: 'Supports adding the complete offline Quran with Roman English and simple Hinglish meanings inside the app.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Zero Ads & Zero Login Forever',
-    text: 'Keeps SabeelLock 100% free without distracting ads, forced accounts, or ever touching user privacy.',
-  },
-];
+const PILLAR_ICONS = [Globe, BookOpen, ShieldCheck];
 
 function sanitizeAmount(raw) {
   const cleaned = raw.replace(/[^0-9.]/g, '');
@@ -48,7 +32,7 @@ function buildUpiPaymentUri(scheme, amount) {
   return `${scheme}?${params.toString()}`;
 }
 
-export default function DonatePage({ onBack }) {
+export default function DonatePage({ onBack, copy = WEBSITE_COPY.en.donate }) {
   const [amountInput, setAmountInput] = useState('');
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [upiNotice, setUpiNotice] = useState('');
@@ -91,41 +75,32 @@ export default function DonatePage({ onBack }) {
           className="inline-flex min-h-10 touch-manipulation items-center gap-2 rounded-xl border border-zinc-700 bg-[#14161a] px-3.5 py-2 text-xs font-medium text-zinc-100 transition hover:bg-[#1f2329] active:scale-95 sm:text-sm"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Wallpapers</span>
+          <span>{copy.backButton}</span>
         </button>
       </div>
 
       <section className="rounded-3xl border border-zinc-700 bg-[#14161a] p-5 sm:p-8">
         <span className="inline-flex items-center rounded-full border border-emerald-400/40 bg-[#162922] px-3 py-1 text-xs font-semibold text-emerald-200">
-          Voluntary Charity (Sadaqah)
+          {copy.badge}
         </span>
         <h2 className="mt-3 text-xl font-semibold tracking-tight text-white sm:text-2xl">
-          Join Hands in Sadaqah Jariyah to Spread the Quran
+          {copy.heading}
         </h2>
         <div className="mt-3 max-w-3xl space-y-2.5 text-sm leading-relaxed text-zinc-200">
-          <p>
-            Most people unlock and check their phone 60 to 100 times every day without realizing
-            it. SabeelLock turns each of those moments into remembrance of Allah by placing
-            a Quran verse right on the lock screen.
-          </p>
+          <p>{copy.para1}</p>
           <p className="text-zinc-300">
-            The Prophet Muhammad (S.A.W.) reminded us in <strong className="font-semibold text-white">Sahih Muslim</strong> that
-            when a person passes away, their deeds come to an end except for three things,
-            including <strong className="font-semibold text-white">ongoing charity (Sadaqah Jariyah)</strong> and
-            beneficial knowledge that continues to benefit people. Every time someone reads
-            even one ayah because you helped keep this app alive, your goodwill remains
-            written for you, multiplied hundreds of times over in the Aakhirah.
+            {copy.hadithBeforeSource}
+            <strong className="font-semibold text-white">{copy.hadithSource}</strong>
+            {copy.hadithMiddle}
+            <strong className="font-semibold text-white">{copy.hadithCharityBold}</strong>
+            {copy.hadithAfter}
           </p>
-          <p className="text-zinc-300">
-            There is no fixed amount and no pressure. Give purely out of your own goodwill,
-            whether ₹1, ₹51, or whatever your heart intends, by choosing an amount below or
-            scanning the QR in your UPI app.
-          </p>
+          <p className="text-zinc-300">{copy.para3}</p>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {CHARITY_PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
+          {copy.pillars.map((pillar, idx) => {
+            const Icon = PILLAR_ICONS[idx] || Globe;
             return (
               <div
                 key={pillar.title}
@@ -153,11 +128,9 @@ export default function DonatePage({ onBack }) {
                 htmlFor="donate-amount-input"
                 className="block text-sm font-semibold text-white"
               >
-                Enter Amount in INR (Optional)
+                {copy.amountLabel}
               </label>
-              <p className="mt-0.5 text-xs text-zinc-300">
-                Give whatever amount you wish, or leave blank to decide inside your UPI app.
-              </p>
+              <p className="mt-0.5 text-xs text-zinc-300">{copy.amountHelper}</p>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {AMOUNT_PRESETS.map((preset) => {
@@ -173,7 +146,7 @@ export default function DonatePage({ onBack }) {
                           : 'border-zinc-700 bg-[#14161a] text-zinc-200 hover:bg-[#23272e]'
                       }`}
                     >
-                      {preset ? `₹${preset}` : 'Custom / Any'}
+                      {preset ? `₹${preset}` : copy.customAny}
                     </button>
                   );
                 })}
@@ -189,7 +162,7 @@ export default function DonatePage({ onBack }) {
                   inputMode="decimal"
                   value={amountInput}
                   onChange={(e) => setAmountInput(e.target.value.replace(/[^0-9.]/g, ''))}
-                  placeholder="Any amount (e.g. 100)"
+                  placeholder={copy.amountPlaceholder}
                   className="min-h-11 w-full bg-transparent px-2.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                 />
               </div>
@@ -204,14 +177,12 @@ export default function DonatePage({ onBack }) {
                     try {
                       await LockWallpaper.openUpiPayment({ upiUri: standardUpiUri });
                     } catch (error) {
-                      setUpiNotice(
-                        error?.message || 'No UPI app found on this phone. Scan the QR code below.'
-                      );
+                      setUpiNotice(error?.message || copy.noUpiNotice);
                     }
                   }}
                   className="mt-4 flex min-h-12 w-full touch-manipulation items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98]"
                 >
-                  Pay Sadaqah
+                  {copy.payButton}
                 </button>
                 {upiNotice && (
                   <p className="mt-2.5 text-center text-xs text-amber-200">{upiNotice}</p>
@@ -222,7 +193,7 @@ export default function DonatePage({ onBack }) {
                 href={standardUpiUri}
                 className="mt-4 flex min-h-12 w-full touch-manipulation items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98]"
               >
-                Pay Sadaqah
+                {copy.payButton}
               </a>
             )}
           </div>
@@ -230,13 +201,9 @@ export default function DonatePage({ onBack }) {
           {/* Right column: Scannable QR & Mission Note */}
           <div className="flex flex-col items-center justify-between rounded-2xl border border-zinc-700 bg-[#1a1d22] p-5 text-center">
             <div>
-              <h3 className="text-sm font-semibold text-white">
-                Or Scan with Any UPI App
-              </h3>
+              <h3 className="text-sm font-semibold text-white">{copy.qrHeading}</h3>
               <p className="mt-1 text-xs text-zinc-300">
-                {validAmount
-                  ? `QR pre-filled for ₹${validAmount}`
-                  : 'Scan from another phone or tablet'}
+                {validAmount ? copy.qrPrefilled(validAmount) : copy.qrDefault}
               </p>
             </div>
 
@@ -244,19 +211,19 @@ export default function DonatePage({ onBack }) {
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
-                  alt="Scannable SabeelLock UPI QR code"
+                  alt={copy.qrAlt}
                   className="h-56 w-56 rounded-xl object-contain sm:h-60 sm:w-60"
                 />
               ) : (
                 <div className="flex h-56 w-56 items-center justify-center text-xs text-zinc-600 sm:h-60 sm:w-60">
-                  Generating QR...
+                  {copy.qrGenerating}
                 </div>
               )}
             </div>
 
             <div className="w-full rounded-xl border border-emerald-400/30 bg-[#162922] px-4 py-3">
               <p className="text-xs font-medium leading-relaxed text-emerald-100 sm:text-sm">
-                Help this app spread the Quran all over the world.
+                {copy.qrBottomNote}
               </p>
             </div>
           </div>

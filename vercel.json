@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|wallpapers/|data/|fonts/|donate/upi-qr\\.jpg|icons/|downloads/|favicon\\.svg|manifest\\.webmanifest|sw\\.js).*)",
+      "source": "/((?!assets/|wallpapers/.+|data/|fonts/|donate/upi-qr\\.jpg|icons/|downloads/|favicon\\.svg|manifest\\.webmanifest|sw\\.js).*)",
       "destination": "/index.html"
     }
   ],
