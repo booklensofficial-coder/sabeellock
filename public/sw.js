@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sabeellock-offline-v5';
+const CACHE_NAME = 'sabeellock-offline-v6';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -8,6 +8,7 @@ const PRECACHE_ASSETS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/data/quran_verses.json',
+  '/data/full_quran.json',
   '/fonts/Amiri-Regular.ttf',
   '/donate/upi-qr.jpg',
   '/wallpapers/abstract-bronze-astrolabe.jpg',

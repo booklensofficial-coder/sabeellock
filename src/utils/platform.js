@@ -1,8 +1,22 @@
 import { Capacitor } from '@capacitor/core';
 
+function isAndroidDevPreview() {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('android') === '1' || params.get('mode') === 'android';
+}
+
+/**
+ * Returns true on native Capacitor platforms, or in Vite dev mode when `?android=1`
+ * is passed so the Android app UI can be previewed in a desktop Chrome window.
+ */
+export function isNativeApp() {
+  return Capacitor.isNativePlatform() || isAndroidDevPreview();
+}
+
 export function isStandaloneApp() {
   if (typeof window === 'undefined') return false;
-  if (Capacitor.isNativePlatform() || window.Capacitor?.isNativePlatform?.()) {
+  if (isNativeApp() || window.Capacitor?.isNativePlatform?.()) {
     return true;
   }
   return (

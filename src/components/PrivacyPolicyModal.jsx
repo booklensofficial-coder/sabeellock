@@ -6,6 +6,7 @@ export default function PrivacyPolicyModal({
   open,
   onClose,
   copy = WEBSITE_COPY.en.privacy,
+  hasBottomNav = false,
 }) {
   const closeButtonRef = useRef(null);
 
@@ -34,11 +35,19 @@ export default function PrivacyPolicyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="privacy-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/85 p-3 sm:items-center sm:p-6"
+      className={`fixed inset-x-0 top-0 z-50 flex items-end justify-center bg-black/85 p-3 sm:items-center sm:p-6 ${
+        hasBottomNav ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'bottom-0'
+      }`}
     >
       <div className="absolute inset-0" onClick={onClose} />
 
-      <div className="relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-zinc-700 bg-[#14161a] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:p-6">
+      <div
+        className={`relative z-10 w-full max-w-lg overflow-y-auto rounded-3xl border border-zinc-700 bg-[#14161a] p-5 shadow-2xl sm:p-6 ${
+          hasBottomNav
+            ? 'max-h-[calc(100dvh-5.5rem-env(safe-area-inset-bottom))] pb-5'
+            : 'max-h-[88dvh] pb-[max(1.25rem,env(safe-area-inset-bottom))]'
+        }`}
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="privacy-modal-title" className="text-base font-semibold text-white sm:text-lg">
@@ -102,6 +111,15 @@ export default function PrivacyPolicyModal({
               {copy.s6BeforeBrand}
               <strong className="text-white">SabeelLock</strong>
               {copy.s6AfterBrand}
+              {copy.s6Email && (
+                <a
+                  href={`mailto:${copy.s6Email}`}
+                  className="font-medium text-emerald-300 underline decoration-emerald-400/50 underline-offset-2 hover:text-emerald-200"
+                >
+                  {copy.s6Email}
+                </a>
+              )}
+              .
             </p>
           </section>
         </div>

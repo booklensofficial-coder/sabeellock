@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { Languages, Menu, X } from 'lucide-react';
 import wallpapersData from './data/wallpapers.json';
 import { loadWebsiteLanguage, saveWebsiteLanguage, WEBSITE_COPY } from './i18n/websiteCopy';
+import { isNativeApp } from './utils/platform';
+import { loadQuranProgress } from './utils/quranProgress';
 import { loadSavedQuranStyle, saveQuranStyleLocally } from './utils/quranStyle';
 import LockWallpaper from './plugins/lockWallpaper';
 import CategoryTabs from './components/CategoryTabs';
 import WallpaperGrid from './components/WallpaperGrid';
 import LockScreenPreviewModal from './components/LockScreenPreviewModal';
 import CustomWallpaperEditorModal from './components/CustomWallpaperEditorModal';
+import AndroidHomeSections from './components/AndroidHomeSections';
+import AndroidBottomNavBar from './components/AndroidBottomNavBar';
+import QuranSectionModal from './components/QuranSectionModal';
+import TasbeehSectionModal from './components/TasbeehSectionModal';
 import DonatePage from './components/DonatePage';
 import PrivacyPolicyModal from './components/PrivacyPolicyModal';
 import SupportMissionSection from './components/SupportMissionSection';
@@ -39,18 +44,39 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedWallpaperId, setSelectedWallpaperId] = useState(null);
   const [showCustomEditor, setShowCustomEditor] = useState(false);
+  const [customEditorWallpaper, setCustomEditorWallpaper] = useState(null);
+  const [activeToolModal, setActiveToolModal] = useState(null);
+  const [quranSurahNum, setQuranSurahNum] = useState(null);
+  const [isGestureNav, setIsGestureNav] = useState(() => {
+    if (import.meta.env.DEV && typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('gesture') === '1') return true;
+    }
+    return false;
+  });
+  const [quranProgress, setQuranProgress] = useState(() => loadQuranProgress());
+  const [tasbeehTotal, setTasbeehTotal] = useState(() => {
+    try {
+      const raw = localStorage.getItem('sabeellock_tasbeeh_v1');
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.totalCount) || 0;
+    } catch {
+      return 0;
+    }
+  });
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDonatePage, setIsDonatePage] = useState(
-    () => !Capacitor.isNativePlatform() && isDonateRoute(window.location.pathname)
+    () => !isNativeApp() && isDonateRoute(window.location.pathname)
   );
   const [isWallpapersPage, setIsWallpapersPage] = useState(
-    () => !Capacitor.isNativePlatform() && isWallpapersRoute(window.location.pathname)
+    () => !isNativeApp() && isWallpapersRoute(window.location.pathname)
   );
   const [isNotFound, setIsNotFound] = useState(() => !isKnownRoute(window.location.pathname));
   const [quranStyle, setQuranStyle] = useState(() => loadSavedQuranStyle());
   const [quranAutoEnabled, setQuranAutoEnabled] = useState(() => {
-    if (Capacitor.isNativePlatform()) return false;
+    if (isNativeApp()) return true;
     try {
       const stored = localStorage.getItem(QURAN_TOGGLE_STORAGE_KEY);
       return stored === null ? true : stored === 'true';
@@ -59,17 +85,21 @@ export default function App() {
     }
   });
   const [webLang, setWebLang] = useState(() =>
-    loadWebsiteLanguage(Capacitor.isNativePlatform())
+    loadWebsiteLanguage(isNativeApp())
   );
   const [nativeQuranStatus, setNativeQuranStatus] = useState({
     notificationsGranted: true,
     batteryOptimizationIgnored: true,
     hasSavedBackground: false,
+    currentVerseNumber: 1,
+    totalVerses: 6236,
+    currentVerseRef: 'Surah Al-Faatiha 1:1',
   });
   const [togglingQuran, setTogglingQuran] = useState(false);
   const [appToast, setAppToast] = useState(null);
   const toastTimerRef = useRef(null);
-  const isNative = Capacitor.isNativePlatform();
+  const isNative = isNativeApp();
+  const showBottomNav = isNative && !isGestureNav;
   const copy = WEBSITE_COPY[isNative ? 'en' : webLang] || WEBSITE_COPY.en;
 
   const showAppToast = (type, message) => {
@@ -97,27 +127,57 @@ export default function App() {
     };
   }, []);
 
+  const didAutoStartRef = useRef(false);
+
   const syncNativeQuranStatus = useCallback(async () => {
     if (!isNative) return;
     try {
-      const status = await LockWallpaper.getQuranLockStatus();
+      let status = await LockWallpaper.getQuranLockStatus();
+      if (status.enabled && !didAutoStartRef.current) {
+        didAutoStartRef.current = true;
+        status = await LockWallpaper.startQuranLockService().catch(() => status);
+      }
       setQuranAutoEnabled(Boolean(status.enabled));
       setNativeQuranStatus({
         notificationsGranted: Boolean(status.notificationsGranted),
         batteryOptimizationIgnored: Boolean(status.batteryOptimizationIgnored),
         hasSavedBackground: Boolean(status.hasSavedBackground),
+        currentVerseNumber: Number(status.currentVerseNumber) || 1,
+        totalVerses: Number(status.totalVerses) || 6236,
+        currentVerseRef: status.currentVerseRef || 'Surah Al-Faatiha 1:1',
       });
     } catch {
       // Ignore if status query is unavailable
     }
   }, [isNative]);
 
+  const syncNativeNavMode = useCallback(async () => {
+    if (!isNative) return;
+    if (import.meta.env.DEV && typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('gesture') === '1') {
+        setIsGestureNav(true);
+        return;
+      }
+    }
+    try {
+      const nav = await LockWallpaper.getNavigationMode();
+      if (typeof nav?.isGestureNav === 'boolean') {
+        setIsGestureNav(nav.isGestureNav);
+      }
+    } catch {
+      // Default to showing bottom navigation when unavailable
+    }
+  }, [isNative]);
+
   useEffect(() => {
     syncNativeQuranStatus();
+    syncNativeNavMode();
 
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
         syncNativeQuranStatus();
+        syncNativeNavMode();
       }
     };
 
@@ -127,7 +187,7 @@ export default function App() {
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
-  }, [syncNativeQuranStatus]);
+  }, [syncNativeQuranStatus, syncNativeNavMode]);
 
   const handleToggleQuranAuto = async () => {
     const nextValue = !quranAutoEnabled;
@@ -159,6 +219,9 @@ export default function App() {
         notificationsGranted: Boolean(status.notificationsGranted),
         batteryOptimizationIgnored: Boolean(status.batteryOptimizationIgnored),
         hasSavedBackground: Boolean(status.hasSavedBackground),
+        currentVerseNumber: Number(status.currentVerseNumber) || 1,
+        totalVerses: Number(status.totalVerses) || 6236,
+        currentVerseRef: status.currentVerseRef || 'Surah Al-Faatiha 1:1',
       });
 
       if (nextValue) {
@@ -215,6 +278,10 @@ export default function App() {
     setActiveCategory('All');
     setSelectedWallpaperId(null);
     setShowCustomEditor(false);
+    setCustomEditorWallpaper(null);
+    setActiveToolModal(null);
+    setQuranSurahNum(null);
+    setShowPrivacyModal(false);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -253,6 +320,9 @@ export default function App() {
     setMobileMenuOpen(false);
     setSelectedWallpaperId(null);
     setShowCustomEditor(false);
+    setCustomEditorWallpaper(null);
+    setActiveToolModal(null);
+    setQuranSurahNum(null);
     setShowPrivacyModal(false);
     if (!isNative && !isDonateRoute(window.location.pathname)) {
       window.history.pushState({}, '', '/donate');
@@ -262,6 +332,61 @@ export default function App() {
     setIsDonatePage(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleOpenTool = (tool) => {
+    setMobileMenuOpen(false);
+    setSelectedWallpaperId(null);
+    setShowCustomEditor(false);
+    setCustomEditorWallpaper(null);
+    setShowPrivacyModal(false);
+    setIsDonatePage(false);
+    setIsNotFound(false);
+    if (tool === 'quran' && activeToolModal === 'quran') {
+      setQuranSurahNum(null);
+      return;
+    }
+    setActiveToolModal(tool);
+  };
+
+  const canGoBack = Boolean(
+    showPrivacyModal ||
+      showCustomEditor ||
+      selectedWallpaperId ||
+      activeToolModal ||
+      isDonatePage ||
+      isNotFound ||
+      activeCategory !== 'All'
+  );
+
+  const handleBottomBack = () => {
+    if (showPrivacyModal) {
+      setShowPrivacyModal(false);
+    } else if (showCustomEditor) {
+      setShowCustomEditor(false);
+      setCustomEditorWallpaper(null);
+    } else if (selectedWallpaperId) {
+      setSelectedWallpaperId(null);
+    } else if (activeToolModal === 'quran' && quranSurahNum !== null) {
+      setQuranSurahNum(null);
+    } else if (activeToolModal) {
+      setActiveToolModal(null);
+    } else if (isDonatePage || isNotFound) {
+      handleGoHome();
+    } else if (activeCategory !== 'All') {
+      setActiveCategory('All');
+    }
+  };
+
+  const activeBottomTab =
+    activeToolModal === 'quran'
+      ? 'quran'
+      : activeToolModal === 'tasbeeh'
+        ? 'tasbeeh'
+        : isDonatePage
+          ? 'donate'
+          : !isNotFound && !showCustomEditor && !selectedWallpaperId
+            ? 'home'
+            : 'other';
 
   useEffect(() => {
     if (isNative) return undefined;
@@ -332,10 +457,10 @@ export default function App() {
                 className="h-9 w-9 shrink-0 rounded-xl border border-zinc-700"
               />
               <div className="min-w-0">
-                <h1 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
+                <h1 className="text-base font-semibold leading-tight tracking-tight text-white sm:text-lg">
                   SabeelLock
                 </h1>
-                <p className="truncate text-xs text-zinc-300">
+                <p className="text-[11px] leading-snug text-zinc-300 sm:text-xs">
                   {copy.tagline}
                 </p>
               </div>
@@ -378,13 +503,27 @@ export default function App() {
                 {copy.nav.donate}
               </button>
 
-              <button
-                type="button"
-                onClick={() => setShowCustomEditor(true)}
-                className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95 sm:text-sm"
-              >
-                {copy.nav.createCustom}
-              </button>
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={() => setShowCustomEditor(true)}
+                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95 sm:text-sm"
+                >
+                  {copy.nav.createCustom}
+                </button>
+              )}
+
+              {isNative && (
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-expanded={mobileMenuOpen}
+                  aria-label="Toggle navigation menu"
+                  className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1a1d22] text-zinc-100 transition hover:bg-[#23272e] active:scale-90"
+                >
+                  {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </button>
+              )}
             </div>
 
             {/* Mobile Compact Action + Hamburger Menu */}
@@ -406,13 +545,15 @@ export default function App() {
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => setShowCustomEditor(true)}
-                className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95"
-              >
-                {copy.nav.createShort}
-              </button>
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={() => setShowCustomEditor(true)}
+                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95"
+                >
+                  {copy.nav.createShort}
+                </button>
+              )}
 
               <button
                 type="button"
@@ -426,11 +567,13 @@ export default function App() {
             </div>
           </div>
 
-          {/* Mobile Drawer Menu */}
+          {/* Side / Hamburger Drawer Menu */}
           {mobileMenuOpen && (
             <nav
               aria-label="Mobile menu"
-              className="grid grid-cols-2 gap-2 rounded-2xl border border-zinc-700 bg-[#16191e] p-2.5 sm:hidden"
+              className={`grid grid-cols-2 gap-2 rounded-2xl border border-zinc-700 bg-[#16191e] p-2.5 ${
+                isNative ? '' : 'sm:hidden'
+              }`}
             >
               {!isNative && (
                 <button
@@ -452,16 +595,18 @@ export default function App() {
                   : `${copy.nav.wallpapers} (${wallpapersData.length})`}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setShowCustomEditor(true);
-                }}
-                className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-emerald-500/50 bg-[#162922] px-3 py-2 text-xs font-semibold text-emerald-100 active:scale-95"
-              >
-                {copy.nav.createCustom}
-              </button>
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowCustomEditor(true);
+                  }}
+                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-emerald-500/50 bg-[#162922] px-3 py-2 text-xs font-semibold text-emerald-100 active:scale-95"
+                >
+                  {copy.nav.createCustom}
+                </button>
+              )}
 
               <button
                 type="button"
@@ -472,16 +617,36 @@ export default function App() {
               </button>
 
               {isNative && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleToggleQuranAuto();
-                  }}
-                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-white active:scale-95"
-                >
-                  Quran Auto: {quranAutoEnabled ? 'On' : 'Off'}
-                </button>
+                <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-zinc-700 bg-[#1d2026] px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-white">
+                      Auto-Change Quran Verse on Every Lock
+                    </p>
+                    <p className="truncate text-[11px] text-zinc-300">
+                      {quranAutoEnabled
+                        ? `${nativeQuranStatus.currentVerseRef} · ${nativeQuranStatus.currentVerseNumber.toLocaleString()}/${nativeQuranStatus.totalVerses.toLocaleString()} (No repeats)`
+                        : 'Paused · Tap switch to resume'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={quranAutoEnabled}
+                    aria-label="Auto-Change Quran Verse on Every Lock"
+                    disabled={togglingQuran}
+                    onClick={handleToggleQuranAuto}
+                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors disabled:bg-zinc-700 ${
+                      quranAutoEnabled ? 'bg-emerald-500' : 'bg-zinc-600'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                        quranAutoEnabled ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
               )}
 
               <button
@@ -495,53 +660,6 @@ export default function App() {
                 {copy.nav.privacyFull}
               </button>
             </nav>
-          )}
-
-          {isNative && !isNotFound && !isDonatePage && (
-            <>
-              <CategoryTabs
-                categories={CATEGORIES}
-                activeCategory={activeCategory}
-                onSelect={setActiveCategory}
-                counts={categoryCounts}
-              />
-
-              {/* Auto-Change Quran Verse on Every Lock bar */}
-              <div className="flex flex-col gap-2 rounded-2xl border border-zinc-700 bg-[#16191e] px-4 py-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white sm:text-sm">
-                      Auto-Change Quran Verse on Every Lock
-                    </p>
-                    <p className="truncate text-xs text-zinc-300">
-                      {quranAutoEnabled
-                        ? nativeQuranStatus.hasSavedBackground
-                          ? 'Active. Using your saved Quran lock background.'
-                          : 'Active. Using default dark theme.'
-                        : 'Shows an Arabic verse, transliteration, and meaning each lock.'}
-                    </p>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={quranAutoEnabled}
-                      aria-label="Auto-Change Quran Verse on Every Lock"
-                      disabled={togglingQuran}
-                      onClick={handleToggleQuranAuto}
-                      className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors disabled:bg-zinc-700 ${quranAutoEnabled ? 'bg-emerald-500' : 'bg-zinc-600'
-                        }`}
-                    >
-                      <span
-                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${quranAutoEnabled ? 'translate-x-6' : 'translate-x-1'
-                          }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </>
           )}
         </div>
       </header>
@@ -558,6 +676,7 @@ export default function App() {
       ) : isDonatePage ? (
         <DonatePage
           onBack={handleGoHome}
+          hasBottomNav={showBottomNav}
           copy={
             isNative
               ? { ...copy.donate, backButton: 'Back to Gallery' }
@@ -616,16 +735,47 @@ export default function App() {
           </section>
         </main>
       ) : (
-        <main id="main-content" className="relative mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
-          <WallpaperGrid
-            wallpapers={filteredWallpapers}
-            onSelect={(wallpaper) => setSelectedWallpaperId(wallpaper.id)}
+        <main id="main-content" className="relative mx-auto flex max-w-7xl flex-col gap-5 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+          {/* 2 Sections above Wallpapers: Quran, Tasbeeh */}
+          <AndroidHomeSections
+            quranProgress={quranProgress}
+            tasbeehCount={tasbeehTotal}
+            onOpenQuran={() => setActiveToolModal('quran')}
+            onOpenTasbeeh={() => setActiveToolModal('tasbeeh')}
           />
+
+          {/* Wallpapers Section */}
+          <section aria-labelledby="android-wallpapers-heading" className="flex flex-col gap-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="android-wallpapers-heading" className="text-sm font-semibold text-white sm:text-base">
+                Wallpapers
+              </h2>
+              <span className="text-xs text-zinc-400">
+                Tap any wallpaper to preview or customize
+              </span>
+            </div>
+
+            <CategoryTabs
+              categories={CATEGORIES}
+              activeCategory={activeCategory}
+              onSelect={setActiveCategory}
+              counts={categoryCounts}
+            />
+
+            <WallpaperGrid
+              wallpapers={filteredWallpapers}
+              onSelect={(wallpaper) => setSelectedWallpaperId(wallpaper.id)}
+            />
+          </section>
         </main>
       )}
 
       {/* Mobile-Optimized Footer */}
-      <footer className="border-t border-zinc-800 bg-[#111317] px-4 py-6 pb-8 sm:px-6 lg:px-8">
+      <footer
+        className={`border-t border-zinc-800 bg-[#111317] px-4 py-6 sm:px-6 lg:px-8 ${
+          showBottomNav ? 'pb-24' : 'pb-8'
+        }`}
+      >
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
           <div>
             <button
@@ -657,13 +807,15 @@ export default function App() {
                 {copy.nav.wallpapers}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setShowCustomEditor(true)}
-              className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
-            >
-              {copy.nav.createCustom.replace('+ ', '')}
-            </button>
+            {!isNative && (
+              <button
+                type="button"
+                onClick={() => setShowCustomEditor(true)}
+                className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
+              >
+                {copy.nav.createCustom.replace('+ ', '')}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleOpenDonate}
@@ -691,13 +843,28 @@ export default function App() {
         hasMultiple={filteredWallpapers.length > 1}
         quranStyle={quranStyle}
         onBackgroundSaved={syncNativeQuranStatus}
+        hasBottomNav={showBottomNav}
+        onCustomize={
+          isNative
+            ? (wp) => {
+                setSelectedWallpaperId(null);
+                setCustomEditorWallpaper(wp);
+                setShowCustomEditor(true);
+              }
+            : undefined
+        }
       />
 
       {/* Offline Custom Wallpaper Editor Modal */}
       <CustomWallpaperEditorModal
         open={showCustomEditor}
-        onClose={() => setShowCustomEditor(false)}
+        onClose={() => {
+          setShowCustomEditor(false);
+          setCustomEditorWallpaper(null);
+        }}
+        initialWallpaper={customEditorWallpaper}
         quranStyle={quranStyle}
+        hasBottomNav={showBottomNav}
         onChangeQuranStyle={(nextStyle) => {
           setQuranStyle(nextStyle);
           saveQuranStyleLocally(nextStyle);
@@ -708,11 +875,45 @@ export default function App() {
         onBackgroundSaved={syncNativeQuranStatus}
       />
 
+      {isNative && (
+        <>
+          <QuranSectionModal
+            open={activeToolModal === 'quran'}
+            onClose={() => {
+              setActiveToolModal(null);
+              setQuranSurahNum(null);
+            }}
+            selectedSurahNum={quranSurahNum}
+            onSelectSurah={setQuranSurahNum}
+            hasBottomNav={showBottomNav}
+            onProgressChange={setQuranProgress}
+          />
+          <TasbeehSectionModal
+            open={activeToolModal === 'tasbeeh'}
+            onClose={() => setActiveToolModal(null)}
+            hasBottomNav={showBottomNav}
+            onStateChange={(state) => setTasbeehTotal(Number(state?.totalCount) || 0)}
+          />
+          {showBottomNav && (
+            <AndroidBottomNavBar
+              activeTab={activeBottomTab}
+              canGoBack={canGoBack}
+              onBack={handleBottomBack}
+              onHome={handleGoHome}
+              onQuran={() => handleOpenTool('quran')}
+              onTasbeeh={() => handleOpenTool('tasbeeh')}
+              onDonate={handleOpenDonate}
+            />
+          )}
+        </>
+      )}
+
       {/* Privacy Policy and Licenses Modal */}
       <PrivacyPolicyModal
         open={showPrivacyModal}
         onClose={() => setShowPrivacyModal(false)}
         copy={copy.privacy}
+        hasBottomNav={showBottomNav}
       />
     </div>
   );

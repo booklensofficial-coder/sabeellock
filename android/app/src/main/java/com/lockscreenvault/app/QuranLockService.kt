@@ -33,8 +33,10 @@ import android.util.Log
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
+import java.security.SecureRandom
+import java.util.Random
 import java.util.concurrent.Executors
 
 class QuranLockService : Service() {
@@ -185,6 +187,8 @@ class QuranLockService : Service() {
         const val PREFS_NAME = "quran_lock_prefs"
         const val KEY_SERVICE_ENABLED = "service_enabled"
         const val KEY_LAST_VERSE_INDEX = "last_verse_index"
+        const val KEY_SHUFFLE_SEED = "shuffle_seed"
+        const val KEY_SHUFFLE_CURSOR = "shuffle_cursor"
         const val KEY_WALLPAPER_TARGET = "wallpaper_target"
         const val KEY_STYLE_POSITION = "style_position"
         const val KEY_STYLE_OFFSET = "style_offset"
@@ -195,7 +199,7 @@ class QuranLockService : Service() {
         const val KEY_STYLE_SHOW_SCRIM = "style_show_scrim"
         const val KEY_STYLE_TEXT_SHADOW = "style_text_shadow"
         const val BASE_BG_FILENAME = "quran_base_background.jpg"
-        private const val VERSES_ASSET_PATH = "public/data/quran_verses.json"
+        private const val VERSES_ASSET_PATH = "public/data/full_quran.json"
         private const val ARABIC_FONT_ASSET_PATH = "public/fonts/Amiri-Regular.ttf"
         private const val LEGACY_CHANNEL_ID = "quran_lock_service_channel"
         private const val CHANNEL_ID = "quran_lock_silent_v2"
@@ -206,6 +210,76 @@ class QuranLockService : Service() {
 
         @Volatile
         private var cachedArabicTypeface: Typeface? = null
+
+        @Volatile
+        private var cachedShuffleSeed: Long = 0L
+
+        @Volatile
+        private var cachedShuffleSize: Int = 0
+
+        @Volatile
+        private var cachedShuffleOrder: IntArray? = null
+
+        private val secureRandom = SecureRandom()
+        private val deckLock = Any()
+
+        private fun getShuffledOrder(seed: Long, size: Int): IntArray {
+            val existing = cachedShuffleOrder
+            if (existing != null && cachedShuffleSeed == seed && cachedShuffleSize == size) {
+                return existing
+            }
+            val order = IntArray(size) { it }
+            val rng = Random(seed)
+            for (i in size - 1 downTo 1) {
+                val j = rng.nextInt(i + 1)
+                val tmp = order[i]
+                order[i] = order[j]
+                order[j] = tmp
+            }
+            cachedShuffleSeed = seed
+            cachedShuffleSize = size
+            cachedShuffleOrder = order
+            return order
+        }
+
+        private fun selectVerseFromCycle(
+            context: Context,
+            totalVerses: Int,
+            advanceIndex: Boolean
+        ): Pair<Int, Int> {
+            synchronized(deckLock) {
+                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                var seed = prefs.getLong(KEY_SHUFFLE_SEED, 0L)
+                var cursor = prefs.getInt(KEY_SHUFFLE_CURSOR, -1)
+
+                if (seed == 0L || cursor < 0) {
+                    seed = secureRandom.nextLong().let { if (it == 0L) 1L else it }
+                    cursor = 0
+                    prefs.edit()
+                        .putLong(KEY_SHUFFLE_SEED, seed)
+                        .putInt(KEY_SHUFFLE_CURSOR, cursor)
+                        .apply()
+                } else if (advanceIndex) {
+                    cursor += 1
+                    if (cursor >= totalVerses) {
+                        // Entire 6,236-ayah Quran completed once; start a fresh random cycle
+                        seed = secureRandom.nextLong().let { if (it == 0L) 1L else it }
+                        cursor = 0
+                    }
+                    prefs.edit()
+                        .putLong(KEY_SHUFFLE_SEED, seed)
+                        .putInt(KEY_SHUFFLE_CURSOR, cursor)
+                        .apply()
+                } else {
+                    cursor = cursor.coerceIn(0, totalVerses - 1)
+                }
+
+                val order = getShuffledOrder(seed, totalVerses)
+                val verseIndex = order[cursor]
+                prefs.edit().putInt(KEY_LAST_VERSE_INDEX, verseIndex).apply()
+                return cursor to verseIndex
+            }
+        }
 
         fun applyVerseWallpaper(
             context: Context,
@@ -220,15 +294,11 @@ class QuranLockService : Service() {
                 val verses = loadVersesFromAssets(appContext)
                 if (verses.isEmpty()) return
 
-                val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                val currentIndex = prefs.getInt(KEY_LAST_VERSE_INDEX, -1)
-                val targetIndex = if (advanceIndex || currentIndex < 0) {
-                    val next = (currentIndex + 1) % verses.size
-                    prefs.edit().putInt(KEY_LAST_VERSE_INDEX, next).apply()
-                    next
-                } else {
-                    currentIndex % verses.size
-                }
+                val (_, targetIndex) = selectVerseFromCycle(
+                    appContext,
+                    verses.size,
+                    advanceIndex
+                )
 
                 val verse = verses[targetIndex]
                 val (screenW, screenH) = getScreenResolution(appContext)
@@ -262,24 +332,49 @@ class QuranLockService : Service() {
             }
         }
 
+        fun getCurrentVerseProgress(context: Context): Triple<Int, Int, String> {
+            return try {
+                val appContext = context.applicationContext
+                val verses = loadVersesFromAssets(appContext)
+                if (verses.isEmpty()) return Triple(0, 0, "")
+                val (cursor, verseIdx) = selectVerseFromCycle(
+                    appContext,
+                    verses.size,
+                    advanceIndex = false
+                )
+                Triple(cursor + 1, verses.size, verses[verseIdx].reference)
+            } catch (_: Exception) {
+                Triple(0, 0, "")
+            }
+        }
+
         private fun loadVersesFromAssets(context: Context): List<QuranVerse> {
             cachedVerses?.let { return it }
             val jsonText = context.assets.open(VERSES_ASSET_PATH).bufferedReader(Charsets.UTF_8).use {
                 it.readText()
             }
-            val array = JSONArray(jsonText)
-            val result = ArrayList<QuranVerse>(array.length())
-            for (i in 0 until array.length()) {
-                val item = array.getJSONObject(i)
-                result.add(
-                    QuranVerse(
-                        id = item.optInt("id", i + 1),
-                        arabic = item.getString("arabic"),
-                        transliteration = item.getString("transliteration"),
-                        translation = item.optString("translation", ""),
-                        reference = item.getString("reference")
+            val root = JSONObject(jsonText)
+            val surahs = root.getJSONArray("surahs")
+            val result = ArrayList<QuranVerse>(6236)
+            var globalId = 1
+            for (s in 0 until surahs.length()) {
+                val surah = surahs.getJSONObject(s)
+                val surahNum = surah.getInt("n")
+                val surahName = surah.getString("name")
+                val ayahs = surah.getJSONArray("ayahs")
+                for (a in 0 until ayahs.length()) {
+                    val ayah = ayahs.getJSONObject(a)
+                    val ayahNum = ayah.getInt("v")
+                    result.add(
+                        QuranVerse(
+                            id = globalId++,
+                            arabic = ayah.getString("a"),
+                            transliteration = ayah.getString("t"),
+                            translation = ayah.optString("h", ""),
+                            reference = "Surah $surahName $surahNum:$ayahNum"
+                        )
                     )
-                )
+                }
             }
             cachedVerses = result
             return result
@@ -435,86 +530,108 @@ class QuranLockService : Service() {
                 }
             }
 
-            val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = primaryColor
-                textSize = width * 0.058f * sizeScale
-                typeface = verseTypeface
-                if (style.textShadow) {
-                    setShadowLayer(8f, 0f, 3f, shadowColor)
+            val maxAllowedCardHeight = height * 0.64f
+            var fitScale = 1.0f
+
+            lateinit var arabicLayout: StaticLayout
+            lateinit var translitLayout: StaticLayout
+            var meaningLayout: StaticLayout? = null
+            lateinit var refLayout: StaticLayout
+            var gapArabicToTranslit = height * 0.016f
+            var gapTranslitToMeaning = 0f
+            var gapMeaningToRef = height * 0.012f
+            var cardHeight = 0f
+
+            for (attempt in 0 until 4) {
+                val effectiveScale = sizeScale * fitScale
+                val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = primaryColor
+                    textSize = width * 0.058f * effectiveScale
+                    typeface = verseTypeface
+                    if (style.textShadow) {
+                        setShadowLayer(8f, 0f, 3f, shadowColor)
+                    }
                 }
-            }
 
-            val translitPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = translitColor
-                textSize = width * 0.031f * sizeScale
-                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-                if (style.textShadow) {
-                    setShadowLayer(6f, 0f, 2f, shadowColor)
+                val translitPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = translitColor
+                    textSize = width * 0.031f * effectiveScale
+                    typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+                    if (style.textShadow) {
+                        setShadowLayer(6f, 0f, 2f, shadowColor)
+                    }
                 }
-            }
 
-            val meaningPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = meaningColor
-                textSize = width * 0.0285f * sizeScale
-                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-                if (style.textShadow) {
-                    setShadowLayer(5f, 0f, 2f, shadowColor)
+                val meaningPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = meaningColor
+                    textSize = width * 0.0285f * effectiveScale
+                    typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+                    if (style.textShadow) {
+                        setShadowLayer(5f, 0f, 2f, shadowColor)
+                    }
                 }
-            }
 
-            val refPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = refColor
-                textSize = width * 0.025f * sizeScale
-                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-                letterSpacing = 0.04f
-                if (!style.showScrim && style.textShadow) {
-                    setShadowLayer(5f, 0f, 2f, shadowColor)
+                val refPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = refColor
+                    textSize = (width * 0.025f * effectiveScale).coerceAtLeast(width * 0.018f)
+                    typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+                    letterSpacing = 0.04f
+                    if (!style.showScrim && style.textShadow) {
+                        setShadowLayer(5f, 0f, 2f, shadowColor)
+                    }
                 }
-            }
 
-            val arabicLayout = StaticLayout.Builder
-                .obtain(verse.arabic, 0, verse.arabic.length, arabicPaint, textMaxWidth)
-                .setAlignment(resolveLayoutAlignment(verse.arabic, style.alignment))
-                .setLineSpacing(0f, 1.25f)
-                .setIncludePad(false)
-                .build()
-
-            val translitLayout = StaticLayout.Builder
-                .obtain(verse.transliteration, 0, verse.transliteration.length, translitPaint, textMaxWidth)
-                .setAlignment(resolveLayoutAlignment(verse.transliteration, style.alignment))
-                .setLineSpacing(0f, 1.25f)
-                .setIncludePad(false)
-                .build()
-
-            val meaningLayout = if (verse.translation.isNotBlank()) {
-                StaticLayout.Builder
-                    .obtain(verse.translation, 0, verse.translation.length, meaningPaint, textMaxWidth)
-                    .setAlignment(resolveLayoutAlignment(verse.translation, style.alignment))
+                arabicLayout = StaticLayout.Builder
+                    .obtain(verse.arabic, 0, verse.arabic.length, arabicPaint, textMaxWidth)
+                    .setAlignment(resolveLayoutAlignment(verse.arabic, style.alignment))
                     .setLineSpacing(0f, 1.25f)
                     .setIncludePad(false)
                     .build()
-            } else {
-                null
+
+                translitLayout = StaticLayout.Builder
+                    .obtain(verse.transliteration, 0, verse.transliteration.length, translitPaint, textMaxWidth)
+                    .setAlignment(resolveLayoutAlignment(verse.transliteration, style.alignment))
+                    .setLineSpacing(0f, 1.25f)
+                    .setIncludePad(false)
+                    .build()
+
+                meaningLayout = if (verse.translation.isNotBlank()) {
+                    StaticLayout.Builder
+                        .obtain(verse.translation, 0, verse.translation.length, meaningPaint, textMaxWidth)
+                        .setAlignment(resolveLayoutAlignment(verse.translation, style.alignment))
+                        .setLineSpacing(0f, 1.25f)
+                        .setIncludePad(false)
+                        .build()
+                } else {
+                    null
+                }
+
+                refLayout = StaticLayout.Builder
+                    .obtain(verse.reference, 0, verse.reference.length, refPaint, textMaxWidth)
+                    .setAlignment(resolveLayoutAlignment(verse.reference, style.alignment))
+                    .setIncludePad(false)
+                    .build()
+
+                val spacingFactor = fitScale.coerceAtLeast(0.6f)
+                gapArabicToTranslit = height * 0.016f * spacingFactor
+                gapTranslitToMeaning = if (meaningLayout != null) height * 0.010f * spacingFactor else 0f
+                gapMeaningToRef = height * 0.012f * spacingFactor
+
+                val contentHeight = arabicLayout.height +
+                    gapArabicToTranslit +
+                    translitLayout.height +
+                    gapTranslitToMeaning +
+                    (meaningLayout?.height ?: 0) +
+                    gapMeaningToRef +
+                    refLayout.height
+                cardHeight = contentHeight + (innerPadY * 2f)
+
+                if (cardHeight <= maxAllowedCardHeight || fitScale <= 0.38f) {
+                    break
+                }
+                val ratio = kotlin.math.sqrt((maxAllowedCardHeight / cardHeight).toDouble()).toFloat()
+                fitScale = (fitScale * ratio * 0.94f).coerceAtLeast(0.36f)
             }
-
-            val refLayout = StaticLayout.Builder
-                .obtain(verse.reference, 0, verse.reference.length, refPaint, textMaxWidth)
-                .setAlignment(resolveLayoutAlignment(verse.reference, style.alignment))
-                .setIncludePad(false)
-                .build()
-
-            val gapArabicToTranslit = height * 0.016f
-            val gapTranslitToMeaning = if (meaningLayout != null) height * 0.010f else 0f
-            val gapMeaningToRef = height * 0.012f
-
-            val contentHeight = arabicLayout.height +
-                gapArabicToTranslit +
-                translitLayout.height +
-                gapTranslitToMeaning +
-                (meaningLayout?.height ?: 0) +
-                gapMeaningToRef +
-                refLayout.height
-            val cardHeight = contentHeight + (innerPadY * 2f)
 
             val basePercent = when (style.positionId) {
                 "top" -> 44f

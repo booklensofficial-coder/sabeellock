@@ -48,7 +48,7 @@ export const WEBSITE_COPY = {
       introBeforeBold: 'On average, a person checks their phone lock screen ',
       introBold: '60 to 100 times a day',
       introAfterBold:
-        ' without any reason. Our mission is to turn those everyday glances into a path to remember and meet Allah through the Quran, and bring SabeelLock to Google Play so Muslims everywhere can benefit.',
+        ' without realizing it. Because the Noble Quran has 6,236 ayahs and SabeelLock places a fresh non-repeating verse on every lock, a normal user naturally covers the entire Quran in roughly 2 to 3 months—just by unlocking their phone. Our mission is to keep this free and bring SabeelLock to Google Play so Muslims everywhere can benefit.',
       hadithIntro: 'Prophet Muhammad (S.A.W.) said:',
       hadithQuote:
         '"Convey from me, even if it is one verse" (Sahih al-Bukhari), and "Charity does not decrease wealth" (Sahih Muslim).',
@@ -56,7 +56,7 @@ export const WEBSITE_COPY = {
         'Every small Sadaqah helps keep this project alive, ad-free, and accessible without barriers so every Muslim can receive a reminder of Allah every day.',
       apkLabel: 'Your Sabeel on Android',
       apkText:
-        'Make SabeelLock your daily Sabeel to remember Allah. Download the free offline Android app and get Quran verses on every lock.',
+        'Download the free offline Android app for all 6,236 non-repeating Quran ayahs on every lock, the full 114-Surah Quran reader (Arabic, Transliteration & Hinglish), and a Digital Tasbeeh.',
       apkCta: 'Download Sabeel APK',
       sadaqahEyebrow: 'Sadaqah Jariyah',
       sadaqahPill: '100% Voluntary',
@@ -68,24 +68,24 @@ export const WEBSITE_COPY = {
       ],
       sadaqahCta: 'Spread the Quran & Earn Naiki',
       sadaqahSubtext: 'Give even ₹1 of Sadaqah via UPI and earn ongoing Naiki.',
-      roadmapBadge: 'Roadmap',
-      roadmapHeading: 'What Is Coming Next',
-      roadmapSubtitle: 'Built to reach every Muslim without any barrier.',
+      roadmapBadge: 'Inside the App',
+      roadmapHeading: 'Everything Built for Daily Ibadah',
+      roadmapSubtitle: '100% offline, accurate, and built without any barrier.',
       upcomingFeatures: [
         {
-          title: 'Quran in App',
+          title: 'Complete 114-Surah Offline Quran',
           description:
-            'Read the Quran directly inside the app offline, alongside your daily lock screen verses.',
+            'Read all 6,236 ayahs offline with Uthmani Arabic, English transliteration, Hinglish meaning, Focus mode, and daily reading streaks.',
         },
         {
-          title: 'Roman English & Hinglish Meaning',
+          title: '6,236-Ayah Lock Rotation & Tasbeeh',
           description:
-            'Clear Roman English transliteration paired with simple Hinglish meanings so anyone can understand.',
+            'Every lock shows a random non-repeating ayah until the full Quran completes, alongside a built-in Digital Tasbeeh counter.',
         },
         {
           title: 'No Login, No Ads, No Data Breach',
           description:
-            'No accounts, no ads, no tracking, and zero personal data collection. Everything stays 100% free.',
+            'No accounts, no ads, no tracking, and zero personal data collection. Everything stays 100% free and offline.',
         },
       ],
     },
@@ -94,7 +94,7 @@ export const WEBSITE_COPY = {
       badge: 'Voluntary Charity (Sadaqah)',
       heading: 'Join Hands in Sadaqah Jariyah to Spread the Quran',
       para1:
-        'Most people unlock and check their phone 60 to 100 times every day without realizing it. SabeelLock turns each of those moments into remembrance of Allah by placing a Quran verse right on the lock screen.',
+        'Most people unlock and check their phone 60 to 100 times every day without realizing it. Because the Noble Quran has 6,236 ayahs and SabeelLock shows a new non-repeating verse on every lock, just checking your phone naturally covers the entire Quran in about 2 to 3 months—without even noticing.',
       hadithBeforeSource: 'The Prophet Muhammad (S.A.W.) reminded us in ',
       hadithSource: 'Sahih Muslim',
       hadithMiddle:
@@ -110,15 +110,15 @@ export const WEBSITE_COPY = {
           text: 'Helps cover store publishing so any Muslim anywhere can install SabeelLock safely with one tap.',
         },
         {
-          title: 'Full Quran (Roman & Hinglish)',
-          text: 'Supports adding the complete offline Quran with Roman English and simple Hinglish meanings inside the app.',
+          title: 'Complete Offline Quran (114 Surahs)',
+          text: 'Includes all 6,236 ayahs offline with Uthmani Arabic, English transliteration, Hinglish meanings, and Focus reading mode.',
         },
         {
           title: 'Zero Ads & Zero Login Forever',
           text: 'Keeps SabeelLock 100% free without distracting ads, forced accounts, or ever touching user privacy.',
         },
       ],
-      amountLabel: 'Enter Amount in INR (Optional)',
+      amountLabel: 'Enter Amount in INR',
       amountHelper:
         'Give whatever amount you wish, or leave blank to decide inside your UPI app.',
       customAny: 'Custom / Any',
@@ -170,9 +170,9 @@ export const WEBSITE_COPY = {
         },
       ],
       s6Title: '6. Publisher Information',
-      s6BeforeBrand: 'Published as a personal open/offline project (',
-      s6AfterBrand:
-        '). Before distributing on Google Play Store, add your publisher name and public support contact email here.',
+      s6BeforeBrand: 'Published by Ayesha Tech Studio (',
+      s6AfterBrand: '). For support or privacy inquiries, contact ',
+      s6Email: 'ayeshatechstudio@gmail.com',
     },
     notFound: {
       eyebrow: '404: Page Not Found',
@@ -211,7 +211,7 @@ export const WEBSITE_COPY = {
       introBeforeBold: 'Aam taur par ek insaan din mein ',
       introBold: '60 se 100 baar',
       introAfterBold:
-        ' bina kisi wajah apni phone ki lock screen check karta hai. Hamara maqsad un rozana ki nazron ko Quran ke zariye Allah ko yaad karne aur Allah se judne ka zariya banana hai, aur SabeelLock ko Google Play Store par laana hai taaki har jagah Musalman isse faida utha sakein.',
+        ' bina mehsoos kiye apni phone ki lock screen check karta hai. Poore Quran mein 6,236 aayatein hain aur SabeelLock har lock par bina repeat hue ek nayi aayat dikhata hai—is tarah aap rozana sirf phone unlock karte-karte kareeb 2 se 3 mahine mein poora Quran cover kar lete hain. Hamara maqsad isey muft rakhna aur Google Play Store par laana hai taaki har Musalman faida utha sake.',
       hadithIntro: 'Huzoor Muhammad (S.A.W.) ne farmaya:',
       hadithQuote:
         '"Meri taraf se pahunchao, chahe ek hi aayat kyun na ho" (Sahih al-Bukhari), aur "Sadqa maal ko kam nahi karta" (Sahih Muslim).',
@@ -219,7 +219,7 @@ export const WEBSITE_COPY = {
         'Har chhota sa Sadaqah is project ko zinda, ad-free aur bina kisi rukawat ke har Musalman tak pahunchane mein madad karta hai, taaki har kisi ko roz Allah ki yaad mil sake.',
       apkLabel: 'Android par Aapki Sabeel',
       apkText:
-        'SabeelLock ko Allah ko yaad karne ki apni rozana Sabeel banayein. Free offline Android app download karein aur har lock par Quran ki aayatein paayein.',
+        'Free offline Android app download karein jismein har lock par 6,236 bina repeat aayatein, poora 114-Surah Quran (Arabic, Transliteration & Hinglish), aur Digital Tasbeeh shamil hai.',
       apkCta: 'Sabeel APK Download Karein',
       sadaqahEyebrow: 'Sadaqah Jariyah',
       sadaqahPill: '100% Apni Marzi Se',
@@ -231,24 +231,24 @@ export const WEBSITE_COPY = {
       ],
       sadaqahCta: 'Quran Phailayein aur Naiki Kamayein',
       sadaqahSubtext: 'UPI se ₹1 ka bhi Sadaqah dein aur jari rehne wali Naiki kamayein.',
-      roadmapBadge: 'Roadmap',
-      roadmapHeading: 'Aage Kya Aane Wala Hai',
-      roadmapSubtitle: 'Har Musalman tak bina kisi rukawat ke pahunchne ke liye banaya gaya.',
+      roadmapBadge: 'App ke Features',
+      roadmapHeading: 'Rozana Ibadah ke Liye Sab Kuch Ek Jagah',
+      roadmapSubtitle: '100% offline, sahi Quran text, aur bina kisi rukawat ke.',
       upcomingFeatures: [
         {
-          title: 'App Mein Poora Quran',
+          title: 'Poora 114-Surah Offline Quran',
           description:
-            'Apne rozana ke lock screen verses ke saath app ke andar hi poora Quran offline padhein.',
+            'Uthmani Arabic, English transliteration, aur aasan Hinglish matlab ke saath poore 6,236 ayahs offline padhein—Focus mode aur daily streak ke saath.',
         },
         {
-          title: 'Roman English aur Hinglish Matlab',
+          title: '6,236-Ayah Lock Rotation & Tasbeeh',
           description:
-            'Saaf Roman English ke saath aasan Hinglish matlab taaki har koi aasani se samajh sake.',
+            'Har lock par bina repeat hue ek nayi aayat aati hai jab tak poora Quran na ho jaaye, aur saath mein Digital Tasbeeh bhi hai.',
         },
         {
           title: 'No Login, No Ads, No Data Breach',
           description:
-            'Koi account nahi, koi ads nahi, koi tracking nahi, aur zero personal data collection. Sab kuch 100% free rehta hai.',
+            'Koi account nahi, koi ads nahi, koi tracking nahi, aur zero personal data collection. Sab kuch 100% free aur offline rehta hai.',
         },
       ],
     },
@@ -257,7 +257,7 @@ export const WEBSITE_COPY = {
       badge: 'Neki ka Kaam (Sadaqah)',
       heading: 'Quran Phailane ke Liye Sadaqah Jariyah Mein Shamil Hon',
       para1:
-        'Zyadatar log rozana 60 se 100 baar bina soche apna phone unlock aur check karte hain. SabeelLock un har lamhon ko Allah ki yaad mein badal deta hai, aapki lock screen par seedha Quran ki aayat dikhakar.',
+        'Zyadatar log rozana 60 se 100 baar bina soche apna phone unlock aur check karte hain. Quran Shareef mein kul 6,236 aayatein hain aur SabeelLock har lock par bina repeat hue ek nayi aayat dikhata hai—is tarah rozana sirf apna phone check karte-karte aap bina mehsoos kiye kareeb 2 se 3 mahine mein poora Quran mukammal kar sakte hain.',
       hadithBeforeSource: 'Huzoor Muhammad (S.A.W.) ne ',
       hadithSource: 'Sahih Muslim',
       hadithMiddle:
@@ -273,15 +273,15 @@ export const WEBSITE_COPY = {
           text: 'Store publishing mein madad karta hai taaki duniya bhar ka koi bhi Musalman ek tap mein SabeelLock safe tareeqe se install kar sake.',
         },
         {
-          title: 'Poora Quran (Roman aur Hinglish)',
-          text: 'App ke andar poora offline Quran Roman English aur aasan Hinglish matlab ke saath jodne mein sahara deta hai.',
+          title: 'Poora Offline Quran (114 Surahs)',
+          text: 'Ismein poore 6,236 ayahs offline hain Uthmani Arabic, English transliteration, aasan Hinglish matlab aur Focus reading mode ke saath.',
         },
         {
           title: 'Hamesha Zero Ads aur Zero Login',
           text: 'SabeelLock ko bina ads, bina account banaye aur bina kisi privacy khatre ke 100% free rakhta hai.',
         },
       ],
-      amountLabel: 'INR mein Raqam Likhein (Optional)',
+      amountLabel: 'INR mein Raqam Likhein',
       amountHelper:
         'Jo bhi raqam chahein dein, ya khaali chhod kar seedha apne UPI app mein decide karein.',
       customAny: 'Custom / Koi Bhi',
@@ -333,9 +333,9 @@ export const WEBSITE_COPY = {
         },
       ],
       s6Title: '6. Publisher ki Jankari',
-      s6BeforeBrand: 'Yeh ek personal open aur offline project ke roop mein publish kiya gaya hai (',
-      s6AfterBrand:
-        '). Google Play Store par daalne se pehle yahan apna publisher naam aur support email jodein.',
+      s6BeforeBrand: 'Ayesha Tech Studio ke zariye publish kiya gaya (',
+      s6AfterBrand: '). Support ya privacy se jude sawalon ke liye sampark karein: ',
+      s6Email: 'ayeshatechstudio@gmail.com',
     },
     notFound: {
       eyebrow: '404: Page Nahi Mila',

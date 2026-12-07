@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import QRCode from 'qrcode';
 import { ArrowLeft, BookOpen, Globe, ShieldCheck } from 'lucide-react';
 import LockWallpaper from '../plugins/lockWallpaper';
-import { WEBSITE_UPI_ID, WEBSITE_UPI_PAYEE } from '../config';
+import { DONATE_QR_IMAGE, WEBSITE_UPI_ID, WEBSITE_UPI_PAYEE } from '../config';
 import { WEBSITE_COPY } from '../i18n/websiteCopy';
+import { isNativeApp } from '../utils/platform';
 
 const AMOUNT_PRESETS = ['', '1', '51', '101', '251', '501'];
 const PILLAR_ICONS = [Globe, BookOpen, ShieldCheck];
@@ -32,11 +32,15 @@ function buildUpiPaymentUri(scheme, amount) {
   return `${scheme}?${params.toString()}`;
 }
 
-export default function DonatePage({ onBack, copy = WEBSITE_COPY.en.donate }) {
+export default function DonatePage({
+  onBack,
+  copy = WEBSITE_COPY.en.donate,
+  hasBottomNav = false,
+}) {
   const [amountInput, setAmountInput] = useState('');
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [upiNotice, setUpiNotice] = useState('');
-  const isNative = Capacitor.isNativePlatform();
+  const isNative = isNativeApp();
 
   const validAmount = useMemo(() => sanitizeAmount(amountInput), [amountInput]);
   const standardUpiUri = useMemo(
@@ -45,6 +49,11 @@ export default function DonatePage({ onBack, copy = WEBSITE_COPY.en.donate }) {
   );
 
   useEffect(() => {
+    if (!validAmount) {
+      setQrDataUrl('');
+      return undefined;
+    }
+
     let active = true;
     QRCode.toDataURL(standardUpiUri, {
       width: 320,
@@ -64,10 +73,17 @@ export default function DonatePage({ onBack, copy = WEBSITE_COPY.en.donate }) {
     return () => {
       active = false;
     };
-  }, [standardUpiUri]);
+  }, [standardUpiUri, validAmount]);
+
+  const displayedQr = validAmount && qrDataUrl ? qrDataUrl : DONATE_QR_IMAGE;
 
   return (
-    <main id="main-content" className="mx-auto max-w-4xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+    <main
+      id="main-content"
+      className={`mx-auto max-w-4xl px-4 pt-6 sm:px-6 lg:px-8 ${
+        hasBottomNav ? 'pb-24' : 'pb-12'
+      }`}
+    >
       <div className="mb-6 flex items-center justify-between gap-3">
         <button
           type="button"
@@ -198,7 +214,7 @@ export default function DonatePage({ onBack, copy = WEBSITE_COPY.en.donate }) {
             )}
           </div>
 
-          {/* Right column: Scannable QR & Mission Note */}
+          {/* Right column: Scannable QR (UPI ID Hidden) & Mission Note */}
           <div className="flex flex-col items-center justify-between rounded-2xl border border-zinc-700 bg-[#1a1d22] p-5 text-center">
             <div>
               <h3 className="text-sm font-semibold text-white">{copy.qrHeading}</h3>
@@ -208,17 +224,11 @@ export default function DonatePage({ onBack, copy = WEBSITE_COPY.en.donate }) {
             </div>
 
             <div className="my-5 overflow-hidden rounded-2xl border border-zinc-700 bg-white p-2.5 shadow-lg">
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt={copy.qrAlt}
-                  className="h-56 w-56 rounded-xl object-contain sm:h-60 sm:w-60"
-                />
-              ) : (
-                <div className="flex h-56 w-56 items-center justify-center text-xs text-zinc-600 sm:h-60 sm:w-60">
-                  {copy.qrGenerating}
-                </div>
-              )}
+              <img
+                src={displayedQr}
+                alt={copy.qrAlt}
+                className="h-56 w-56 rounded-xl object-contain sm:h-60 sm:w-60"
+              />
             </div>
 
             <div className="w-full rounded-xl border border-emerald-400/30 bg-[#162922] px-4 py-3">

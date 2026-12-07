@@ -272,6 +272,42 @@ class LockWallpaperPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun getNavigationMode(call: PluginCall) {
+        var mode = 0
+        try {
+            val resId = context.resources.getIdentifier(
+                "config_navBarInteractionMode",
+                "integer",
+                "android"
+            )
+            if (resId > 0) {
+                mode = context.resources.getInteger(resId)
+            }
+        } catch (_: Exception) {
+            mode = 0
+        }
+
+        var hasGestureInsets = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                val rootInsets = activity?.window?.decorView?.rootWindowInsets
+                val gestures = rootInsets?.getInsets(android.view.WindowInsets.Type.systemGestures())
+                if (gestures != null && (gestures.left > 0 || gestures.right > 0)) {
+                    hasGestureInsets = true
+                }
+            } catch (_: Exception) {
+                // Ignore inset read errors
+            }
+        }
+
+        val isGestureNav = mode == 2 || hasGestureInsets
+        call.resolve(JSObject().apply {
+            put("mode", mode)
+            put("isGestureNav", isGestureNav)
+        })
+    }
+
+    @PluginMethod
     fun openUpiPayment(call: PluginCall) {
         val upiUri = call.getString("upiUri")
         if (upiUri.isNullOrBlank() || !upiUri.startsWith("upi://pay?")) {
@@ -298,14 +334,19 @@ class LockWallpaperPlugin : Plugin() {
     private fun buildStatusObject(): JSObject {
         val appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(QuranLockService.PREFS_NAME, Context.MODE_PRIVATE)
-        val enabled = prefs.getBoolean(QuranLockService.KEY_SERVICE_ENABLED, false)
+        val enabled = prefs.getBoolean(QuranLockService.KEY_SERVICE_ENABLED, true)
         val hasSavedBackground = File(appContext.filesDir, QuranLockService.BASE_BG_FILENAME).exists()
+        val (currentVerseNumber, totalVerses, currentVerseRef) =
+            QuranLockService.getCurrentVerseProgress(appContext)
 
         return JSObject().apply {
             put("enabled", enabled)
             put("notificationsGranted", true)
             put("batteryOptimizationIgnored", true)
             put("hasSavedBackground", hasSavedBackground)
+            put("currentVerseNumber", currentVerseNumber)
+            put("totalVerses", totalVerses)
+            put("currentVerseRef", currentVerseRef)
         }
     }
 

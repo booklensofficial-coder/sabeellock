@@ -32,18 +32,34 @@ export default function QuranVerseOverlay({
         ? 'justify-end'
         : 'justify-center';
 
-  const arabicFontPx = compact
-    ? Math.round(style.fontSize * 0.68)
-    : style.fontSize;
-  const translitFontPx = compact
-    ? Math.max(8.5, Math.round(style.fontSize * 0.43))
-    : Math.max(11, Math.round(style.fontSize * 0.56));
-  const meaningFontPx = compact
-    ? Math.max(8, Math.round(style.fontSize * 0.39))
-    : Math.max(10.5, Math.round(style.fontSize * 0.52));
-  const refFontPx = compact
-    ? Math.max(8, Math.round(style.fontSize * 0.38))
-    : Math.max(10, Math.round(style.fontSize * 0.48));
+  const totalChars =
+    (verse.arabic?.length || 0) +
+    (verse.transliteration?.length || 0) +
+    (verse.translation?.length || 0);
+  const lengthFit =
+    totalChars > 700
+      ? 0.52
+      : totalChars > 460
+        ? 0.64
+        : totalChars > 300
+          ? 0.78
+          : totalChars > 190
+            ? 0.88
+            : 1;
+
+  const arabicFontPx = (compact ? Math.round(style.fontSize * 0.68) : style.fontSize) * lengthFit;
+  const translitFontPx =
+    (compact
+      ? Math.max(8.5, Math.round(style.fontSize * 0.43))
+      : Math.max(11, Math.round(style.fontSize * 0.56))) * lengthFit;
+  const meaningFontPx =
+    (compact
+      ? Math.max(8, Math.round(style.fontSize * 0.39))
+      : Math.max(10.5, Math.round(style.fontSize * 0.52))) * lengthFit;
+  const refFontPx =
+    (compact
+      ? Math.max(8, Math.round(style.fontSize * 0.38))
+      : Math.max(10, Math.round(style.fontSize * 0.48))) * Math.max(0.82, lengthFit);
 
   const isDarkText = style.textColor.toLowerCase() === '#18181b';
   const translitColor = isDarkText ? 'rgba(24, 24, 27, 0.9)' : '#f4f4f5';

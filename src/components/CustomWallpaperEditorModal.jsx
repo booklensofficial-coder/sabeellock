@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { X } from 'lucide-react';
 import LockWallpaper from '../plugins/lockWallpaper';
-import { useQuranVerses } from '../utils/quranVerses';
+import { isNativeApp } from '../utils/platform';
+import { useCycledVerse, useQuranVerses } from '../utils/quranVerses';
 import {
   DEFAULT_QURAN_STYLE,
   QURAN_ALIGN_PRESETS,
@@ -40,6 +40,8 @@ export default function CustomWallpaperEditorModal({
   quranStyle,
   onChangeQuranStyle,
   onBackgroundSaved,
+  initialWallpaper = null,
+  hasBottomNav = false,
 }) {
   const [photoUrl, setPhotoUrl] = useState(null);
   const [photoName, setPhotoName] = useState('');
@@ -54,7 +56,6 @@ export default function CustomWallpaperEditorModal({
 
   const [showClockOverlay, setShowClockOverlay] = useState(true);
   const [showQuranPreview, setShowQuranPreview] = useState(true);
-  const [verseIndex, setVerseIndex] = useState(0);
   const [busyAction, setBusyAction] = useState(null);
   const [toast, setToast] = useState(null);
   const [previewWidth, setPreviewWidth] = useState(270);
@@ -62,16 +63,24 @@ export default function CustomWallpaperEditorModal({
   const fileInputRef = useRef(null);
   const previewContainerRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const isNative = Capacitor.isNativePlatform();
-  const verses = useQuranVerses();
+  const isNative = isNativeApp();
+  const verses = useQuranVerses(isNative);
+  const { currentVerse, cycleNext: handleCycleVerse } = useCycledVerse(verses, isNative);
 
   const style = { ...DEFAULT_QURAN_STYLE, ...quranStyle };
 
   useEffect(() => {
     if (open) {
       setShowQuranPreview(true);
+      if (initialWallpaper?.image) {
+        setPhotoUrl((prev) => {
+          if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+          return initialWallpaper.image;
+        });
+        setPhotoName(initialWallpaper.title || 'Selected wallpaper');
+      }
     }
-  }, [open]);
+  }, [open, initialWallpaper]);
 
   const showToastMessage = (type, message) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -87,7 +96,7 @@ export default function CustomWallpaperEditorModal({
 
   useEffect(() => {
     return () => {
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      if (photoUrl && photoUrl.startsWith('blob:')) URL.revokeObjectURL(photoUrl);
     };
   }, [photoUrl]);
 
@@ -152,7 +161,7 @@ export default function CustomWallpaperEditorModal({
 
     const nextUrl = URL.createObjectURL(file);
     setPhotoUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
       return nextUrl;
     });
     setPhotoName(file.name.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 80));
@@ -171,13 +180,6 @@ export default function CustomWallpaperEditorModal({
       verticalOffset,
       textShadowEnabled,
     });
-
-  const currentVerse = verses.length > 0 ? verses[verseIndex % verses.length] : null;
-  const handleCycleVerse = () => {
-    if (verses.length > 0) {
-      setVerseIndex((prev) => (prev + 1) % verses.length);
-    }
-  };
 
   const handleSetWallpaper = async (target) => {
     try {
@@ -235,7 +237,9 @@ export default function CustomWallpaperEditorModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-editor-title"
-      className="fixed inset-0 z-50 flex flex-col bg-[#0b0c0e]"
+      className={`fixed inset-x-0 top-0 z-50 flex flex-col bg-[#0b0c0e] ${
+        hasBottomNav ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'bottom-0'
+      }`}
     >
       {/* Top Bar */}
       <header className="flex shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111317] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
@@ -383,7 +387,7 @@ export default function CustomWallpaperEditorModal({
                       type="button"
                       onClick={() => {
                         setPhotoUrl((prev) => {
-                          if (prev) URL.revokeObjectURL(prev);
+                          if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
                           return null;
                         });
                         setPhotoName('');
@@ -772,7 +776,13 @@ export default function CustomWallpaperEditorModal({
       </div>
 
       {/* Mobile Sticky Bottom Action Bar */}
-      <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-[#111317] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <footer
+        className={`fixed inset-x-0 z-40 border-t border-zinc-800 bg-[#111317] px-4 py-3 lg:hidden ${
+          hasBottomNav
+            ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]'
+            : 'bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+        }`}
+      >
         <div className="mx-auto flex max-w-md items-center gap-2">
           <button
             type="button"

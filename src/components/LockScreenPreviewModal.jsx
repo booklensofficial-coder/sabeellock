@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import LockWallpaper from '../plugins/lockWallpaper';
+import { isNativeApp } from '../utils/platform';
 import { applyWallpaperInBrowser } from '../utils/customWallpaperCanvas';
-import { useQuranVerses } from '../utils/quranVerses';
+import { useCycledVerse, useQuranVerses } from '../utils/quranVerses';
 import AndroidLockOverlay from './AndroidLockOverlay';
 import QuranVerseOverlay from './QuranVerseOverlay';
 import StatusToast from './StatusToast';
@@ -16,14 +16,16 @@ export default function LockScreenPreviewModal({
   hasMultiple,
   quranStyle,
   onBackgroundSaved,
+  onCustomize,
+  hasBottomNav = false,
 }) {
   const [showOverlay, setShowOverlay] = useState(true);
-  const [verseIndex, setVerseIndex] = useState(0);
   const [applyingTarget, setApplyingTarget] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
-  const isNative = Capacitor.isNativePlatform();
-  const verses = useQuranVerses();
+  const isNative = isNativeApp();
+  const verses = useQuranVerses(isNative);
+  const { currentVerse, cycleNext: handleCycleVerse } = useCycledVerse(verses, isNative);
 
   const showToastMessage = (type, message) => {
     if (toastTimerRef.current) {
@@ -64,13 +66,6 @@ export default function LockScreenPreviewModal({
   }, [wallpaper, onClose, onPrev, onNext, hasMultiple]);
 
   if (!wallpaper) return null;
-
-  const currentVerse = verses.length > 0 ? verses[verseIndex % verses.length] : null;
-  const handleCycleVerse = () => {
-    if (verses.length > 0) {
-      setVerseIndex((prev) => (prev + 1) % verses.length);
-    }
-  };
 
   const handleSetWallpaper = async (target) => {
     try {
@@ -116,7 +111,9 @@ export default function LockScreenPreviewModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Lock screen preview: ${wallpaper.title}`}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 sm:p-6"
+      className={`fixed inset-x-0 top-0 z-50 flex flex-col items-center justify-center bg-black/95 sm:p-6 ${
+        hasBottomNav ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'bottom-0'
+      }`}
     >
       <div className="absolute inset-0 hidden sm:block" onClick={onClose} />
 
@@ -141,7 +138,7 @@ export default function LockScreenPreviewModal({
         </>
       )}
 
-      <div className="relative z-10 flex h-dvh w-full flex-col overflow-hidden bg-black sm:aspect-[9/16] sm:h-[min(86dvh,820px)] sm:w-auto sm:rounded-[2.75rem] sm:border-[3px] sm:border-zinc-700 sm:shadow-[0_25px_90px_-15px_rgba(0,0,0,0.9)]">
+      <div className="relative z-10 flex h-full w-full flex-col overflow-hidden bg-black sm:aspect-[9/16] sm:h-[min(86dvh,820px)] sm:w-auto sm:rounded-[2.75rem] sm:border-[3px] sm:border-zinc-700 sm:shadow-[0_25px_90px_-15px_rgba(0,0,0,0.9)]">
         <img
           src={wallpaper.image}
           alt={`${wallpaper.title} (${wallpaper.category} lock screen preview)`}
@@ -176,7 +173,13 @@ export default function LockScreenPreviewModal({
         </div>
 
         {/* Bottom Action Bar */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2.5 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5">
+        <div
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2.5 px-4 ${
+            hasBottomNav
+              ? 'pb-4'
+              : 'pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5'
+          }`}
+        >
           <div className="pointer-events-auto flex w-full max-w-sm flex-col gap-1.5 rounded-2xl border border-zinc-700 bg-[#14161a] p-1.5 shadow-2xl">
             <div className="flex items-center gap-1.5">
               <button
@@ -198,14 +201,26 @@ export default function LockScreenPreviewModal({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowOverlay((prev) => !prev)}
-              aria-pressed={!showOverlay}
-              className="flex min-h-10 w-full touch-manipulation items-center justify-center whitespace-nowrap rounded-xl bg-[#1d2026] px-3 py-2 text-xs font-medium text-zinc-100 transition hover:bg-[#272b33] active:scale-[0.98]"
-            >
-              {showOverlay ? 'Hide Clock' : 'Show Clock'}
-            </button>
+            <div className={isNative && onCustomize ? 'grid grid-cols-2 gap-1.5' : 'flex'}>
+              <button
+                type="button"
+                onClick={() => setShowOverlay((prev) => !prev)}
+                aria-pressed={!showOverlay}
+                className="flex min-h-10 w-full touch-manipulation items-center justify-center whitespace-nowrap rounded-xl bg-[#1d2026] px-3 py-2 text-xs font-medium text-zinc-100 transition hover:bg-[#272b33] active:scale-[0.98]"
+              >
+                {showOverlay ? 'Hide Clock' : 'Show Clock'}
+              </button>
+
+              {isNative && onCustomize && (
+                <button
+                  type="button"
+                  onClick={() => onCustomize(wallpaper)}
+                  className="flex min-h-10 w-full touch-manipulation items-center justify-center whitespace-nowrap rounded-xl border border-emerald-500/40 bg-[#162922] px-3 py-2 text-xs font-semibold text-emerald-100 transition hover:bg-[#1e382e] active:scale-[0.98]"
+                >
+                  Create Custom
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="h-1 w-28 rounded-full bg-white/40" />

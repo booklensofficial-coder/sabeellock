@@ -13,7 +13,7 @@ class BootReceiver : BroadcastReceiver() {
             QuranLockService.PREFS_NAME,
             Context.MODE_PRIVATE
         )
-        val isEnabled = prefs.getBoolean(QuranLockService.KEY_SERVICE_ENABLED, false)
+        val isEnabled = prefs.getBoolean(QuranLockService.KEY_SERVICE_ENABLED, true)
         if (isEnabled) {
             val serviceIntent = Intent(context, QuranLockService::class.java)
             ContextCompat.startForegroundService(context, serviceIntent)
