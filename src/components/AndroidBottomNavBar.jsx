@@ -55,7 +55,7 @@ export default function AndroidBottomNavBar({
   return (
     <nav
       aria-label="App bottom navigation"
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-zinc-800 bg-[#111317]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <div className="mx-auto grid h-14 max-w-xl grid-cols-5 items-center px-1">
         {items.map((item) => {
@@ -70,8 +70,8 @@ export default function AndroidBottomNavBar({
               aria-current={item.active ? 'page' : undefined}
               className={`flex h-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl transition active:scale-90 disabled:opacity-35 ${
                 item.active
-                  ? 'text-emerald-300'
-                  : 'text-zinc-300 hover:text-white'
+                  ? 'text-emerald-700'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />

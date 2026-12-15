@@ -48,26 +48,26 @@ const QUICK_PICKS = [
 ];
 
 const READER_THEMES = {
-  emerald: {
-    label: 'Emerald',
+  light: {
+    label: 'Light',
+    bg: 'bg-slate-50',
+    card: 'border-slate-200 bg-white',
+    activeCard: 'border-emerald-300 bg-emerald-50/60',
+    bismillah: 'border-emerald-200 bg-emerald-50/70',
+  },
+  warm: {
+    label: 'Warm',
+    bg: 'bg-[#fdf8f0]',
+    card: 'border-amber-200/80 bg-[#fffcf7]',
+    activeCard: 'border-amber-300 bg-amber-50/70',
+    bismillah: 'border-amber-200 bg-amber-50/60',
+  },
+  dark: {
+    label: 'Dark',
     bg: 'bg-[#0b0c0e]',
     card: 'border-zinc-800 bg-[#14161a]',
     activeCard: 'border-emerald-400/60 bg-[#131d19]',
     bismillah: 'border-emerald-500/20 bg-[#121916]',
-  },
-  amoled: {
-    label: 'AMOLED',
-    bg: 'bg-black',
-    card: 'border-zinc-900 bg-[#070809]',
-    activeCard: 'border-emerald-500/50 bg-[#08120e]',
-    bismillah: 'border-emerald-500/20 bg-[#070f0c]',
-  },
-  warm: {
-    label: 'Warm',
-    bg: 'bg-[#14110d]',
-    card: 'border-[#2c251c] bg-[#1c1812]',
-    activeCard: 'border-amber-400/50 bg-[#231d14]',
-    bismillah: 'border-amber-500/20 bg-[#1e1912]',
   },
 };
 
@@ -128,19 +128,26 @@ export default function QuranSectionModal({
     loadJsonStorage(LAST_READ_KEY, { surah: 1, ayah: 1 })
   );
 
-  const [prefs, setPrefs] = useState(() => ({
-    arabicScale: 28,
-    showTranslit: true,
-    showHinglish: true,
-    readerMode: 'focus', // 'focus' | 'list'
-    theme: 'emerald', // 'emerald' | 'amoled' | 'warm'
-    ...loadJsonStorage(READER_PREFS_KEY, {}),
-  }));
+  const [prefs, setPrefs] = useState(() => {
+    const saved = loadJsonStorage(READER_PREFS_KEY, {});
+    const normalizedTheme =
+      saved.theme === 'warm' ? 'warm' : saved.theme === 'dark' ? 'dark' : 'light';
+    return {
+      arabicScale: 28,
+      showTranslit: true,
+      showHinglish: true,
+      readerMode: 'focus', // 'focus' | 'list'
+      ...saved,
+      theme: normalizedTheme, // 'light' | 'warm' | 'dark'
+    };
+  });
 
   const readerScrollRef = useRef(null);
   const pendingScrollAyahRef = useRef(null);
   const translationFontSize = Math.max(11, Math.round(14 + (prefs.arabicScale - 28) * 0.5));
-  const themeStyle = READER_THEMES[prefs.theme] ?? READER_THEMES.emerald;
+  const activeThemeId = READER_THEMES[prefs.theme] ? prefs.theme : 'light';
+  const themeStyle = READER_THEMES[activeThemeId];
+  const isNight = activeThemeId === 'dark';
 
   useEffect(() => {
     if (!open) return undefined;
@@ -373,31 +380,50 @@ export default function QuranSectionModal({
       aria-labelledby="quran-section-title"
       className={`fixed inset-x-0 top-0 z-50 flex flex-col ${
         hasBottomNav ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'bottom-0'
-      } ${activeSurah ? themeStyle.bg : 'bg-[#0b0c0e]'}`}
+      } ${activeSurah ? themeStyle.bg : 'bg-slate-50'}`}
     >
       {/* Top Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-800 bg-[#111317] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <header
+        className={`flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] ${
+          activeSurah && isNight
+            ? 'border-zinc-800 bg-[#111317]'
+            : 'border-slate-200 bg-white'
+        }`}
+      >
         <div className="flex min-w-0 items-center gap-2.5">
           {activeSurah ? (
             <button
               type="button"
               onClick={() => setSelectedSurahNum(null)}
               aria-label="Back to Surah list"
-              className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1d2026] text-zinc-100 transition hover:bg-[#272b33] active:scale-90"
+              className={`flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border transition active:scale-90 ${
+                isNight
+                  ? 'border-zinc-700 bg-[#1d2026] text-zinc-100 hover:bg-[#272b33]'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-[#162922] text-emerald-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">
               <BookOpen className="h-5 w-5" />
             </div>
           )}
 
           <div className="min-w-0">
-            <h2 id="quran-section-title" className="text-sm font-semibold leading-tight text-white sm:text-base">
+            <h2
+              id="quran-section-title"
+              className={`text-sm font-semibold leading-tight sm:text-base ${
+                activeSurah && isNight ? 'text-white' : 'text-slate-900'
+              }`}
+            >
               {activeSurah ? `${activeSurah.n}. ${activeSurah.name}` : 'Al-Quran Al-Kareem'}
             </h2>
-            <p className="mt-0.5 text-[11px] leading-snug text-zinc-300 sm:text-xs">
+            <p
+              className={`mt-0.5 text-[11px] leading-snug sm:text-xs ${
+                activeSurah && isNight ? 'text-zinc-300' : 'text-slate-600'
+              }`}
+            >
               {activeSurah
                 ? `${activeSurah.en} · ${activeSurah.rev} · ${activeSurah.count} Ayahs`
                 : 'Complete 114 Surahs · 6,236 Ayahs · Arabic, Transliteration & Hinglish'}
@@ -409,7 +435,11 @@ export default function QuranSectionModal({
           type="button"
           onClick={onClose}
           aria-label="Close Quran"
-          className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1d2026] text-zinc-100 transition hover:bg-[#272b33] active:scale-90"
+          className={`flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border transition active:scale-90 ${
+            activeSurah && isNight
+              ? 'border-zinc-700 bg-[#1d2026] text-zinc-100 hover:bg-[#272b33]'
+              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+          }`}
         >
           <X className="h-5 w-5" />
         </button>
@@ -417,29 +447,39 @@ export default function QuranSectionModal({
 
       {loading ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
-          <p className="text-sm font-medium text-zinc-200">Loading complete offline Quran...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+          <p className="text-sm font-medium text-slate-700">Loading complete offline Quran...</p>
         </div>
       ) : !quran || surahs.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-          <p className="text-sm font-semibold text-rose-300">Could not load Quran dataset.</p>
-          <p className="text-xs text-zinc-400">Please reopen the app and try again.</p>
+          <p className="text-sm font-semibold text-rose-700">Could not load Quran dataset.</p>
+          <p className="text-xs text-slate-600">Please reopen the app and try again.</p>
         </div>
       ) : activeSurah ? (
         /* SURAH READER VIEW */
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Reader Toolbar */}
-          <div className="flex shrink-0 flex-col gap-2 border-b border-zinc-800 bg-[#14161a] px-4 py-2.5">
+          <div
+            className={`flex shrink-0 flex-col gap-2 border-b px-4 py-2.5 ${
+              isNight ? 'border-zinc-800 bg-[#14161a]' : 'border-slate-200 bg-white'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               {/* Reading Mode Switcher */}
-              <div className="flex items-center gap-1 rounded-xl border border-zinc-700 bg-[#1b1f25] p-0.5">
+              <div
+                className={`flex items-center gap-1 rounded-xl border p-0.5 ${
+                  isNight ? 'border-zinc-700 bg-[#1b1f25]' : 'border-slate-200 bg-slate-100'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => setPrefs((p) => ({ ...p, readerMode: 'focus' }))}
                   className={`inline-flex min-h-7 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold transition ${
                     prefs.readerMode === 'focus'
-                      ? 'bg-emerald-500 text-zinc-950'
-                      : 'text-zinc-300'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : isNight
+                        ? 'text-zinc-300'
+                        : 'text-slate-600'
                   }`}
                 >
                   <Layers className="h-3 w-3" />
@@ -450,8 +490,10 @@ export default function QuranSectionModal({
                   onClick={() => setPrefs((p) => ({ ...p, readerMode: 'list' }))}
                   className={`inline-flex min-h-7 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold transition ${
                     prefs.readerMode === 'list'
-                      ? 'bg-emerald-500 text-zinc-950'
-                      : 'text-zinc-300'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : isNight
+                        ? 'text-zinc-300'
+                        : 'text-slate-600'
                   }`}
                 >
                   <List className="h-3 w-3" />
@@ -467,11 +509,19 @@ export default function QuranSectionModal({
                   onClick={() =>
                     setPrefs((p) => ({ ...p, arabicScale: Math.max(20, p.arabicScale - 2) }))
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700 bg-[#1b1f25] text-zinc-200"
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                    isNight
+                      ? 'border-zinc-700 bg-[#1b1f25] text-zinc-200'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="min-w-7 text-center text-[11px] font-semibold text-zinc-300">
+                <span
+                  className={`min-w-7 text-center text-[11px] font-semibold ${
+                    isNight ? 'text-zinc-300' : 'text-slate-700'
+                  }`}
+                >
                   {prefs.arabicScale}
                 </span>
                 <button
@@ -480,7 +530,11 @@ export default function QuranSectionModal({
                   onClick={() =>
                     setPrefs((p) => ({ ...p, arabicScale: Math.min(44, p.arabicScale + 2) }))
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700 bg-[#1b1f25] text-zinc-200"
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                    isNight
+                      ? 'border-zinc-700 bg-[#1b1f25] text-zinc-200'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -492,7 +546,11 @@ export default function QuranSectionModal({
                     const num = Number(e.target.value);
                     if (num) handleJumpToAyah(num);
                   }}
-                  className="min-h-8 rounded-lg border border-zinc-700 bg-[#1b1f25] px-2 text-xs text-zinc-100"
+                  className={`min-h-8 rounded-lg border px-2 text-xs ${
+                    isNight
+                      ? 'border-zinc-700 bg-[#1b1f25] text-zinc-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-800'
+                  }`}
                 >
                   <option value="">Ayah #</option>
                   {activeSurah.ayahs.map((a) => (
@@ -513,8 +571,12 @@ export default function QuranSectionModal({
                   aria-pressed={prefs.showTranslit}
                   className={`min-h-7 rounded-lg border px-2 text-[11px] font-semibold transition ${
                     prefs.showTranslit
-                      ? 'border-emerald-400/60 bg-[#162922] text-emerald-100'
-                      : 'border-zinc-700 bg-[#1b1f25] text-zinc-400'
+                      ? isNight
+                        ? 'border-emerald-400/60 bg-[#162922] text-emerald-100'
+                        : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : isNight
+                        ? 'border-zinc-700 bg-[#1b1f25] text-zinc-400'
+                        : 'border-slate-200 bg-slate-50 text-slate-600'
                   }`}
                 >
                   Translit
@@ -525,8 +587,12 @@ export default function QuranSectionModal({
                   aria-pressed={prefs.showHinglish}
                   className={`min-h-7 rounded-lg border px-2 text-[11px] font-semibold transition ${
                     prefs.showHinglish
-                      ? 'border-emerald-400/60 bg-[#162922] text-emerald-100'
-                      : 'border-zinc-700 bg-[#1b1f25] text-zinc-400'
+                      ? isNight
+                        ? 'border-emerald-400/60 bg-[#162922] text-emerald-100'
+                        : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : isNight
+                        ? 'border-zinc-700 bg-[#1b1f25] text-zinc-400'
+                        : 'border-slate-200 bg-slate-50 text-slate-600'
                   }`}
                 >
                   Hinglish
@@ -541,9 +607,13 @@ export default function QuranSectionModal({
                     type="button"
                     onClick={() => setPrefs((p) => ({ ...p, theme: id }))}
                     className={`min-h-7 rounded-lg border px-2 text-[10px] font-semibold transition ${
-                      prefs.theme === id
-                        ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
-                        : 'border-zinc-700 bg-[#1b1f25] text-zinc-400'
+                      activeThemeId === id
+                        ? isNight
+                          ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
+                          : 'border-amber-300 bg-amber-50 text-amber-900'
+                        : isNight
+                          ? 'border-zinc-700 bg-[#1b1f25] text-zinc-400'
+                          : 'border-slate-200 bg-slate-50 text-slate-600'
                     }`}
                   >
                     {cfg.label}
@@ -553,17 +623,33 @@ export default function QuranSectionModal({
             </div>
 
             {/* Surah & Daily Progress Mini Bar */}
-            <div className="flex items-center gap-2 text-[11px] text-zinc-300">
-              <span className="shrink-0 font-medium text-emerald-300">
+            <div
+              className={`flex items-center gap-2 text-[11px] ${
+                isNight ? 'text-zinc-300' : 'text-slate-600'
+              }`}
+            >
+              <span
+                className={`shrink-0 font-medium ${
+                  isNight ? 'text-emerald-300' : 'text-emerald-700'
+                }`}
+              >
                 Surah: {activeSurahRead}/{activeSurah.count}
               </span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
+              <div
+                className={`h-1.5 flex-1 overflow-hidden rounded-full ${
+                  isNight ? 'bg-zinc-800' : 'bg-slate-200'
+                }`}
+              >
                 <div
-                  className="h-full rounded-full bg-emerald-400 transition-all duration-300"
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
                   style={{ width: `${activeSurahPercent}%` }}
                 />
               </div>
-              <span className="shrink-0 text-amber-300">
+              <span
+                className={`shrink-0 font-medium ${
+                  isNight ? 'text-amber-300' : 'text-amber-700'
+                }`}
+              >
                 Today: {progress.todayCount}/{progress.dailyGoal}
               </span>
             </div>
@@ -579,18 +665,22 @@ export default function QuranSectionModal({
                 activeSurah.n !== 9 &&
                 !ayahQuery.trim() &&
                 (prefs.readerMode === 'list' || focusAyahNum === 1) && (
-                  <div className={`rounded-2xl border px-4 py-4 text-center ${themeStyle.bismillah}`}>
+                  <div className={`rounded-2xl border px-4 py-4 text-center shadow-sm ${themeStyle.bismillah}`}>
                     <p
                       dir="rtl"
                       lang="ar"
-                      className="font-arabic leading-relaxed text-white"
+                      className={`font-arabic leading-relaxed ${
+                        isNight ? 'text-white' : 'text-slate-900'
+                      }`}
                       style={{ fontSize: `${Math.max(20, prefs.arabicScale - 2)}px` }}
                     >
                       {BISMILLAH_ARABIC}
                     </p>
                     {prefs.showTranslit && (
                       <p
-                        className="mt-1.5 italic text-emerald-200"
+                        className={`mt-1.5 italic ${
+                          isNight ? 'text-emerald-200' : 'text-emerald-800'
+                        }`}
                         style={{ fontSize: `${translationFontSize}px` }}
                       >
                         {BISMILLAH_TRANSLIT}
@@ -598,7 +688,7 @@ export default function QuranSectionModal({
                     )}
                     {prefs.showHinglish && (
                       <p
-                        className="mt-1 text-zinc-300"
+                        className={`mt-1 ${isNight ? 'text-zinc-300' : 'text-slate-600'}`}
                         style={{ fontSize: `${translationFontSize}px` }}
                       >
                         {BISMILLAH_HINGLISH}
@@ -610,13 +700,19 @@ export default function QuranSectionModal({
               {prefs.readerMode === 'focus' ? (
                 /* FOCUS READ MODE (ONE AYAH AT A TIME) */
                 surahCompletedBanner ? (
-                  <div className="flex flex-col items-center gap-4 rounded-3xl border border-emerald-400/40 bg-[#131d19] p-6 text-center">
-                    <Award className="h-12 w-12 text-emerald-400" />
+                  <div
+                    className={`flex flex-col items-center gap-4 rounded-3xl border p-6 text-center shadow-sm ${
+                      isNight
+                        ? 'border-emerald-400/40 bg-[#131d19]'
+                        : 'border-emerald-200 bg-emerald-50/70'
+                    }`}
+                  >
+                    <Award className={`h-12 w-12 ${isNight ? 'text-emerald-400' : 'text-emerald-600'}`} />
                     <div>
-                      <h3 className="text-lg font-bold text-white">
+                      <h3 className={`text-lg font-bold ${isNight ? 'text-white' : 'text-slate-900'}`}>
                         MashaAllah! Completed Surah {activeSurah.name}
                       </h3>
-                      <p className="mt-1 text-xs text-zinc-300">
+                      <p className={`mt-1 text-xs ${isNight ? 'text-zinc-300' : 'text-slate-600'}`}>
                         You read through all {activeSurah.count} ayahs &middot; Today&apos;s count:{' '}
                         {progress.todayCount}/{progress.dailyGoal}
                       </p>
@@ -626,7 +722,7 @@ export default function QuranSectionModal({
                         <button
                           type="button"
                           onClick={() => openSurahAt(activeSurah.n + 1)}
-                          className="min-h-11 w-full rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98]"
+                          className="min-h-11 w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
                         >
                           Continue to Surah {activeSurah.n + 1} &rarr;
                         </button>
@@ -637,7 +733,11 @@ export default function QuranSectionModal({
                           setSurahCompletedBanner(false);
                           setFocusAyahNum(1);
                         }}
-                        className="min-h-10 w-full rounded-xl border border-zinc-700 bg-[#1b1f25] px-4 text-xs font-semibold text-zinc-200"
+                        className={`min-h-10 w-full rounded-xl border px-4 text-xs font-semibold ${
+                          isNight
+                            ? 'border-zinc-700 bg-[#1b1f25] text-zinc-200'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                        }`}
                       >
                         Read Surah Again
                       </button>
@@ -647,7 +747,7 @@ export default function QuranSectionModal({
                   focusAyah && (
                     <div className="flex flex-col gap-3">
                       <article
-                        className={`rounded-3xl border p-5 shadow-xl transition ${
+                        className={`rounded-3xl border p-5 shadow-sm transition ${
                           readSet.has(`${activeSurah.n}:${focusAyah.v}`)
                             ? themeStyle.activeCard
                             : themeStyle.card
@@ -655,14 +755,26 @@ export default function QuranSectionModal({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full border border-emerald-400/40 bg-[#162922] px-3 py-0.5 text-xs font-semibold text-emerald-200">
+                            <span
+                              className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${
+                                isNight
+                                  ? 'border-emerald-400/40 bg-[#162922] text-emerald-200'
+                                  : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              }`}
+                            >
                               {activeSurah.n}:{focusAyah.v} of {activeSurah.count}
                             </span>
-                            <span className="text-[11px] text-zinc-400">
+                            <span className={`text-[11px] ${isNight ? 'text-zinc-400' : 'text-slate-500'}`}>
                               Juz {focusAyah.j} &middot; Page {focusAyah.p}
                             </span>
                             {focusAyah.s && (
-                              <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                              <span
+                                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                  isNight
+                                    ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+                                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                                }`}
+                              >
                                 Sajdah ({focusAyah.s === 'obligatory' ? 'Wajib' : 'Recommended'})
                               </span>
                             )}
@@ -675,8 +787,12 @@ export default function QuranSectionModal({
                               aria-label="Bookmark ayah"
                               className={`flex h-9 w-9 items-center justify-center rounded-xl border transition active:scale-90 ${
                                 bookmarks.includes(`${activeSurah.n}:${focusAyah.v}`)
-                                  ? 'border-amber-400/60 bg-amber-500/20 text-amber-300'
-                                  : 'border-zinc-700 bg-[#1a1d22] text-zinc-300'
+                                  ? isNight
+                                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-300'
+                                    : 'border-amber-300 bg-amber-50 text-amber-700'
+                                  : isNight
+                                    ? 'border-zinc-700 bg-[#1a1d22] text-zinc-300'
+                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                               }`}
                             >
                               <Bookmark
@@ -692,10 +808,14 @@ export default function QuranSectionModal({
                               type="button"
                               onClick={() => handleCopyAyah(activeSurah, focusAyah)}
                               aria-label="Copy ayah"
-                              className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-700 bg-[#1a1d22] text-zinc-200 transition active:scale-90"
+                              className={`flex h-9 w-9 items-center justify-center rounded-xl border transition active:scale-90 ${
+                                isNight
+                                  ? 'border-zinc-700 bg-[#1a1d22] text-zinc-200'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                              }`}
                             >
                               {copiedKey === `${activeSurah.n}:${focusAyah.v}` ? (
-                                <Check className="h-4 w-4 text-emerald-400" />
+                                <Check className="h-4 w-4 text-emerald-600" />
                               ) : (
                                 <Copy className="h-4 w-4" />
                               )}
@@ -706,22 +826,30 @@ export default function QuranSectionModal({
                         <p
                           dir="rtl"
                           lang="ar"
-                          className="font-arabic my-6 text-right leading-[2.1] text-white"
+                          className={`font-arabic my-6 text-right leading-[2.1] ${
+                            isNight ? 'text-white' : 'text-slate-900'
+                          }`}
                           style={{ fontSize: `${prefs.arabicScale}px` }}
                         >
                           {focusAyah.a}{' '}
-                          <span className="text-emerald-300">
+                          <span className={isNight ? 'text-emerald-300' : 'text-emerald-700'}>
                             &#xFD3F;{toArabicIndicNumber(focusAyah.v)}&#xFD3E;
                           </span>
                         </p>
 
                         {prefs.showTranslit && (
-                          <div className="border-t border-zinc-800/80 pt-3">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">
+                          <div className={`border-t pt-3 ${isNight ? 'border-zinc-800/80' : 'border-slate-200'}`}>
+                            <p
+                              className={`text-[10px] font-semibold uppercase tracking-wider ${
+                                isNight ? 'text-emerald-300/80' : 'text-emerald-700'
+                              }`}
+                            >
                               Transliteration
                             </p>
                             <p
-                              className="mt-1 leading-relaxed text-emerald-100"
+                              className={`mt-1 leading-relaxed ${
+                                isNight ? 'text-emerald-100' : 'text-slate-800'
+                              }`}
                               style={{ fontSize: `${translationFontSize}px` }}
                             >
                               {focusAyah.t}
@@ -730,12 +858,18 @@ export default function QuranSectionModal({
                         )}
 
                         {prefs.showHinglish && (
-                          <div className="mt-3 border-t border-zinc-800/60 pt-3">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300/80">
+                          <div className={`mt-3 border-t pt-3 ${isNight ? 'border-zinc-800/60' : 'border-slate-100'}`}>
+                            <p
+                              className={`text-[10px] font-semibold uppercase tracking-wider ${
+                                isNight ? 'text-amber-300/80' : 'text-amber-700'
+                              }`}
+                            >
                               Hinglish Meaning
                             </p>
                             <p
-                              className="mt-1 leading-relaxed text-zinc-200"
+                              className={`mt-1 leading-relaxed ${
+                                isNight ? 'text-zinc-200' : 'text-slate-700'
+                              }`}
                               style={{ fontSize: `${translationFontSize}px` }}
                             >
                               {focusAyah.h}
@@ -750,7 +884,11 @@ export default function QuranSectionModal({
                           type="button"
                           disabled={focusAyahNum <= 1}
                           onClick={handleFocusPrev}
-                          className="inline-flex min-h-12 items-center justify-center gap-1 rounded-2xl border border-zinc-700 bg-[#14161a] px-4 text-xs font-semibold text-zinc-100 transition active:scale-95 disabled:opacity-40"
+                          className={`inline-flex min-h-12 items-center justify-center gap-1 rounded-2xl border px-4 text-xs font-semibold transition active:scale-95 disabled:opacity-40 ${
+                            isNight
+                              ? 'border-zinc-700 bg-[#14161a] text-zinc-100'
+                              : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-100'
+                          }`}
                         >
                           <ChevronLeft className="h-4 w-4" />
                           Prev
@@ -759,7 +897,7 @@ export default function QuranSectionModal({
                         <button
                           type="button"
                           onClick={handleFocusNext}
-                          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 shadow-lg transition hover:bg-emerald-400 active:scale-[0.98]"
+                          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
                         >
                           <CheckCircle2 className="h-4 w-4" />
                           {focusAyahNum >= activeSurah.count
@@ -774,13 +912,21 @@ export default function QuranSectionModal({
                 /* FULL LIST MODE */
                 <>
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                    <Search
+                      className={`pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${
+                        isNight ? 'text-zinc-400' : 'text-slate-400'
+                      }`}
+                    />
                     <input
                       type="search"
                       value={ayahQuery}
                       onChange={(e) => setAyahQuery(e.target.value)}
                       placeholder="Filter ayahs in this Surah by number or keyword..."
-                      className="min-h-9 w-full rounded-xl border border-zinc-700 bg-[#14161a] pl-8 pr-3 text-xs text-white placeholder:text-zinc-400 focus:border-emerald-400 focus:outline-none"
+                      className={`min-h-9 w-full rounded-xl border pl-8 pr-3 text-xs focus:border-emerald-500 focus:outline-none ${
+                        isNight
+                          ? 'border-zinc-700 bg-[#14161a] text-white placeholder:text-zinc-400'
+                          : 'border-slate-200 bg-white text-slate-900 placeholder:text-slate-400'
+                      }`}
                     />
                   </div>
 
@@ -793,20 +939,32 @@ export default function QuranSectionModal({
                       <article
                         key={ayah.v}
                         id={`quran-ayah-${activeSurah.n}-${ayah.v}`}
-                        className={`rounded-2xl border p-4 transition ${
+                        className={`rounded-2xl border p-4 shadow-sm transition ${
                           isRead ? themeStyle.activeCard : themeStyle.card
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full border border-emerald-400/40 bg-[#162922] px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                isNight
+                                  ? 'border-emerald-400/40 bg-[#162922] text-emerald-200'
+                                  : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              }`}
+                            >
                               {activeSurah.n}:{ayah.v}
                             </span>
-                            <span className="text-[11px] text-zinc-400">
+                            <span className={`text-[11px] ${isNight ? 'text-zinc-400' : 'text-slate-500'}`}>
                               Juz {ayah.j} &middot; Page {ayah.p}
                             </span>
                             {ayah.s && (
-                              <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                              <span
+                                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                  isNight
+                                    ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+                                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                                }`}
+                              >
                                 Sajdah ({ayah.s === 'obligatory' ? 'Wajib' : 'Recommended'})
                               </span>
                             )}
@@ -818,8 +976,10 @@ export default function QuranSectionModal({
                               onClick={() => handleMarkAyahRead(activeSurah.n, ayah.v, false)}
                               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-semibold transition active:scale-95 ${
                                 isRead
-                                  ? 'border-emerald-400 bg-emerald-500 text-zinc-950'
-                                  : 'border-zinc-700 bg-[#1a1d22] text-zinc-300 hover:border-zinc-500'
+                                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                                  : isNight
+                                    ? 'border-zinc-700 bg-[#1a1d22] text-zinc-300 hover:border-zinc-500'
+                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                               }`}
                             >
                               <Check className="h-3 w-3" />
@@ -832,8 +992,12 @@ export default function QuranSectionModal({
                               aria-label={isSaved ? 'Remove bookmark' : 'Bookmark ayah'}
                               className={`flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-90 ${
                                 isSaved
-                                  ? 'border-amber-400/60 bg-amber-500/20 text-amber-300'
-                                  : 'border-zinc-700 bg-[#1a1d22] text-zinc-300'
+                                  ? isNight
+                                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-300'
+                                    : 'border-amber-300 bg-amber-50 text-amber-700'
+                                  : isNight
+                                    ? 'border-zinc-700 bg-[#1a1d22] text-zinc-300'
+                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                               }`}
                             >
                               <Bookmark
@@ -846,10 +1010,14 @@ export default function QuranSectionModal({
                               type="button"
                               onClick={() => handleCopyAyah(activeSurah, ayah)}
                               aria-label="Copy ayah"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-700 bg-[#1a1d22] text-zinc-200 transition active:scale-90"
+                              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition active:scale-90 ${
+                                isNight
+                                  ? 'border-zinc-700 bg-[#1a1d22] text-zinc-200'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                              }`}
                             >
                               {copiedKey === key ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
@@ -860,22 +1028,30 @@ export default function QuranSectionModal({
                         <p
                           dir="rtl"
                           lang="ar"
-                          className="font-arabic mt-4 text-right leading-[2.05] text-white"
+                          className={`font-arabic mt-4 text-right leading-[2.05] ${
+                            isNight ? 'text-white' : 'text-slate-900'
+                          }`}
                           style={{ fontSize: `${prefs.arabicScale}px` }}
                         >
                           {ayah.a}{' '}
-                          <span className="text-emerald-300">
+                          <span className={isNight ? 'text-emerald-300' : 'text-emerald-700'}>
                             &#xFD3F;{toArabicIndicNumber(ayah.v)}&#xFD3E;
                           </span>
                         </p>
 
                         {prefs.showTranslit && (
-                          <div className="mt-3 border-t border-zinc-800/80 pt-2.5">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">
+                          <div className={`mt-3 border-t pt-2.5 ${isNight ? 'border-zinc-800/80' : 'border-slate-200'}`}>
+                            <p
+                              className={`text-[10px] font-semibold uppercase tracking-wider ${
+                                isNight ? 'text-emerald-300/80' : 'text-emerald-700'
+                              }`}
+                            >
                               Transliteration
                             </p>
                             <p
-                              className="mt-0.5 leading-relaxed text-emerald-100"
+                              className={`mt-0.5 leading-relaxed ${
+                                isNight ? 'text-emerald-100' : 'text-slate-800'
+                              }`}
                               style={{ fontSize: `${translationFontSize}px` }}
                             >
                               {ayah.t}
@@ -884,12 +1060,18 @@ export default function QuranSectionModal({
                         )}
 
                         {prefs.showHinglish && (
-                          <div className="mt-2.5 border-t border-zinc-800/60 pt-2.5">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300/80">
+                          <div className={`mt-2.5 border-t pt-2.5 ${isNight ? 'border-zinc-800/60' : 'border-slate-100'}`}>
+                            <p
+                              className={`text-[10px] font-semibold uppercase tracking-wider ${
+                                isNight ? 'text-amber-300/80' : 'text-amber-700'
+                              }`}
+                            >
                               Hinglish Meaning
                             </p>
                             <p
-                              className="mt-0.5 leading-relaxed text-zinc-200"
+                              className={`mt-0.5 leading-relaxed ${
+                                isNight ? 'text-zinc-200' : 'text-slate-700'
+                              }`}
                               style={{ fontSize: `${translationFontSize}px` }}
                             >
                               {ayah.h}
@@ -901,7 +1083,13 @@ export default function QuranSectionModal({
                   })}
 
                   {filteredAyahs.length === 0 && (
-                    <div className="rounded-2xl border border-zinc-800 bg-[#14161a] p-6 text-center text-xs text-zinc-400">
+                    <div
+                      className={`rounded-2xl border p-6 text-center text-xs ${
+                        isNight
+                          ? 'border-zinc-800 bg-[#14161a] text-zinc-400'
+                          : 'border-slate-200 bg-white text-slate-500'
+                      }`}
+                    >
                       No ayahs matched your filter in this Surah.
                     </div>
                   )}
@@ -914,7 +1102,11 @@ export default function QuranSectionModal({
                   type="button"
                   disabled={activeSurah.n <= 1}
                   onClick={() => openSurahAt(activeSurah.n - 1)}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-[#14161a] px-3 text-xs font-semibold text-zinc-100 disabled:opacity-40"
+                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold disabled:opacity-40 ${
+                    isNight
+                      ? 'border-zinc-700 bg-[#14161a] text-zinc-100'
+                      : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-100'
+                  }`}
                 >
                   <ChevronLeft className="h-4 w-4" />
                   Previous Surah
@@ -924,7 +1116,11 @@ export default function QuranSectionModal({
                   type="button"
                   disabled={activeSurah.n >= 114}
                   onClick={() => openSurahAt(activeSurah.n + 1)}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-[#162922] px-3 text-xs font-semibold text-emerald-100 disabled:opacity-40"
+                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold disabled:opacity-40 ${
+                    isNight
+                      ? 'border-emerald-500/40 bg-[#162922] text-emerald-100'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  }`}
                 >
                   Next Surah
                   <ChevronRight className="h-4 w-4" />
@@ -938,19 +1134,19 @@ export default function QuranSectionModal({
         <div className="flex-1 overflow-y-auto px-4 pb-8 pt-4">
           <div className="mx-auto flex max-w-2xl flex-col gap-3.5">
             {/* Daily Habit / Streak & Goal Companion */}
-            <section className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-[#14231d] via-[#121917] to-[#111317] p-4 shadow-lg">
+            <section className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-4 shadow-sm">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-500/15 text-amber-300">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700">
                     <Flame className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-white">
+                    <p className="text-xs font-semibold text-slate-900">
                       {progress.streak > 0
                         ? `${progress.streak}-Day Reading Streak`
                         : 'Start Your Quran Habit'}
                     </p>
-                    <p className="text-[11px] text-zinc-300">
+                    <p className="text-[11px] text-slate-600">
                       {goalReached
                         ? `MashaAllah! Daily goal (${progress.dailyGoal} ayahs) complete`
                         : `Today: ${progress.todayCount} / ${progress.dailyGoal} ayahs`}
@@ -967,7 +1163,7 @@ export default function QuranSectionModal({
                       dailyGoal: Number(e.target.value),
                     }))
                   }
-                  className="min-h-8 rounded-xl border border-zinc-700 bg-[#181c22] px-2.5 text-[11px] font-semibold text-emerald-200"
+                  className="min-h-8 rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-emerald-800"
                 >
                   {DAILY_GOAL_OPTIONS.map((g) => (
                     <option key={g} value={g}>
@@ -978,16 +1174,16 @@ export default function QuranSectionModal({
               </div>
 
               {/* Today's Progress Bar */}
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    goalReached ? 'bg-amber-400' : 'bg-emerald-400'
+                    goalReached ? 'bg-amber-500' : 'bg-emerald-600'
                   }`}
                   style={{ width: `${dailyPercent}%` }}
                 />
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-400">
+              <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-600">
                 <span>
                   Quran Progress: {progress.readAyahs.length.toLocaleString()} / 6,236 ({totalReadPercent}%)
                 </span>
@@ -995,7 +1191,7 @@ export default function QuranSectionModal({
                   <button
                     type="button"
                     onClick={() => openSurahAt(lastRead.surah, lastRead.ayah)}
-                    className="font-semibold text-emerald-300 hover:text-emerald-200"
+                    className="font-semibold text-emerald-700 hover:text-emerald-800"
                   >
                     Resume {lastReadSurah.n}:{lastRead.ayah} &rarr;
                   </button>
@@ -1005,7 +1201,7 @@ export default function QuranSectionModal({
 
             {/* Quick-Pick Beloved Surahs */}
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Quick Read
               </p>
               <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
@@ -1014,9 +1210,9 @@ export default function QuranSectionModal({
                     key={`${pick.surah}:${pick.ayah}`}
                     type="button"
                     onClick={() => openSurahAt(pick.surah, pick.ayah)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-700 bg-[#14161a] px-3 py-1.5 text-xs font-medium text-zinc-100 transition hover:border-emerald-400/50 hover:bg-[#162922] active:scale-95"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-95"
                   >
-                    <span className="text-emerald-300">{pick.sub}</span>
+                    <span className="text-emerald-700">{pick.sub}</span>
                     <span>{pick.label}</span>
                   </button>
                 ))}
@@ -1025,9 +1221,9 @@ export default function QuranSectionModal({
 
             {/* Verse of the Day Card */}
             {dailyAyah && !searchQuery.trim() && indexTab === 'all' && selectedJuz === 0 && (
-              <section className="rounded-2xl border border-zinc-800 bg-[#14161a] p-4">
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-700">
                     <Sparkles className="h-3.5 w-3.5" />
                     Ayah of the Day &middot; {dailyAyah.surah.name} ({dailyAyah.surah.n}:
                     {dailyAyah.ayah.v})
@@ -1035,29 +1231,29 @@ export default function QuranSectionModal({
                   <button
                     type="button"
                     onClick={() => openSurahAt(dailyAyah.surah.n, dailyAyah.ayah.v)}
-                    className="rounded-lg border border-emerald-500/40 bg-[#162922] px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition hover:bg-[#1e382e]"
+                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100"
                   >
                     Read in Surah
                   </button>
                 </div>
-                <p dir="rtl" lang="ar" className="font-arabic mt-3 text-right text-xl leading-relaxed text-white">
+                <p dir="rtl" lang="ar" className="font-arabic mt-3 text-right text-xl leading-relaxed text-slate-900">
                   {dailyAyah.ayah.a}
                 </p>
-                <p className="mt-2 text-xs italic text-emerald-200">{dailyAyah.ayah.t}</p>
-                <p className="mt-1 text-xs text-zinc-300">{dailyAyah.ayah.h}</p>
+                <p className="mt-2 text-xs italic text-emerald-800">{dailyAyah.ayah.t}</p>
+                <p className="mt-1 text-xs text-slate-600">{dailyAyah.ayah.h}</p>
               </section>
             )}
 
             {/* Search & Juz Picker */}
             <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search Surah name, number (1-114), or English meaning..."
-                  className="min-h-10 w-full rounded-xl border border-zinc-700 bg-[#14161a] pl-9 pr-3 text-xs text-white placeholder:text-zinc-400 focus:border-emerald-400 focus:outline-none sm:text-sm"
+                  className="min-h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -1065,7 +1261,7 @@ export default function QuranSectionModal({
                 aria-label="Filter by Juz"
                 value={selectedJuz}
                 onChange={(e) => setSelectedJuz(Number(e.target.value))}
-                className="min-h-10 rounded-xl border border-zinc-700 bg-[#14161a] px-3 text-xs font-medium text-zinc-100"
+                className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800"
               >
                 <option value={0}>All 30 Juz</option>
                 {Array.from({ length: 30 }, (_, idx) => idx + 1).map((juzNum) => (
@@ -1090,8 +1286,8 @@ export default function QuranSectionModal({
                   onClick={() => setIndexTab(t.id)}
                   className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                     indexTab === t.id
-                      ? 'border-emerald-400 bg-emerald-500 text-zinc-950'
-                      : 'border-zinc-700 bg-[#14161a] text-zinc-200'
+                      ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   {t.label}
@@ -1102,7 +1298,7 @@ export default function QuranSectionModal({
             {/* Saved Ayahs Tab vs 114 Surahs List */}
             {indexTab === 'saved' ? (
               savedEntries.length === 0 ? (
-                <div className="rounded-2xl border border-zinc-800 bg-[#14161a] p-6 text-center text-xs text-zinc-300">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-600 shadow-sm">
                   No bookmarked ayahs yet. Open any Surah and tap the bookmark icon on an ayah to save it here.
                 </div>
               ) : (
@@ -1112,18 +1308,18 @@ export default function QuranSectionModal({
                       key={key}
                       type="button"
                       onClick={() => openSurahAt(surah.n, ayah.v)}
-                      className="flex flex-col gap-1.5 rounded-2xl border border-zinc-800 bg-[#14161a] p-4 text-left transition hover:border-emerald-400/50 active:scale-[0.99]"
+                      className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-300 active:scale-[0.99]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-emerald-300">
+                        <span className="text-xs font-semibold text-emerald-700">
                           {surah.name} ({surah.n}:{ayah.v})
                         </span>
-                        <span className="text-[11px] text-zinc-400">Tap to open</span>
+                        <span className="text-[11px] text-slate-500">Tap to open</span>
                       </div>
-                      <p dir="rtl" lang="ar" className="font-arabic text-right text-lg text-white">
+                      <p dir="rtl" lang="ar" className="font-arabic text-right text-lg text-slate-900">
                         {ayah.a}
                       </p>
-                      <p className="line-clamp-2 text-xs text-zinc-300">{ayah.h}</p>
+                      <p className="line-clamp-2 text-xs text-slate-600">{ayah.h}</p>
                     </button>
                   ))}
                 </div>
@@ -1139,30 +1335,30 @@ export default function QuranSectionModal({
                       key={surah.n}
                       type="button"
                       onClick={() => openSurahAt(surah.n)}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#14161a] px-4 py-3 text-left transition hover:border-emerald-400/50 hover:bg-[#171b20] active:scale-[0.99]"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/40 active:scale-[0.99]"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <span
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs font-bold ${
                             isSurahDone
-                              ? 'border-emerald-400 bg-emerald-500 text-zinc-950'
-                              : 'border-emerald-400/30 bg-[#162922] text-emerald-200'
+                              ? 'border-emerald-600 bg-emerald-600 text-white'
+                              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
                           }`}
                         >
                           {isSurahDone ? <Check className="h-4 w-4" /> : surah.n}
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="truncate text-sm font-semibold text-white">
+                            <p className="truncate text-sm font-semibold text-slate-900">
                               {surah.name}
                             </p>
                             {readInSurah > 0 && !isSurahDone && (
-                              <span className="shrink-0 rounded-full bg-[#162922] px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                              <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                 {readInSurah}/{surah.count}
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-xs text-zinc-400">
+                          <p className="truncate text-xs text-slate-500">
                             {surah.en} &middot; {surah.rev} &middot; {surah.count} Ayahs
                           </p>
                         </div>
@@ -1171,7 +1367,7 @@ export default function QuranSectionModal({
                       <p
                         dir="rtl"
                         lang="ar"
-                        className="font-arabic shrink-0 text-lg text-emerald-200"
+                        className="font-arabic shrink-0 text-lg text-emerald-800"
                       >
                         {surah.ar}
                       </p>
@@ -1180,7 +1376,7 @@ export default function QuranSectionModal({
                 })}
 
                 {filteredSurahs.length === 0 && (
-                  <div className="rounded-2xl border border-zinc-800 bg-[#14161a] p-6 text-center text-xs text-zinc-400">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 shadow-sm">
                     No Surahs matched your search.
                   </div>
                 )}

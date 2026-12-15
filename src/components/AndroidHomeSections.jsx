@@ -24,38 +24,38 @@ export default function AndroidHomeSections({
       <button
         type="button"
         onClick={onOpenQuran}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-[#131c19] px-4 py-3.5 text-left transition hover:border-emerald-400/60 hover:bg-[#172420] active:scale-[0.985]"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3.5 text-left shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/40 active:scale-[0.985]"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-[#162922] text-emerald-300">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">Quran</p>
-            <p className="truncate text-xs text-zinc-300">{quranSubtitle}</p>
+            <p className="truncate text-sm font-semibold text-slate-900">Quran</p>
+            <p className="truncate text-xs text-slate-600">{quranSubtitle}</p>
           </div>
         </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-emerald-300/80" aria-hidden="true" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
       </button>
 
       {/* 2. Tasbeeh */}
       <button
         type="button"
         onClick={onOpenTasbeeh}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-[#1b1812] px-4 py-3.5 text-left transition hover:border-amber-400/60 hover:bg-[#231f16] active:scale-[0.985]"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-white px-4 py-3.5 text-left shadow-2xs transition hover:border-amber-300 hover:bg-amber-50/40 active:scale-[0.985]"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-[#2a2316] text-amber-300">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-700">
             <CircleDot className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">Tasbeeh</p>
-            <p className="truncate text-xs text-zinc-300">
+            <p className="truncate text-sm font-semibold text-slate-900">Tasbeeh</p>
+            <p className="truncate text-xs text-slate-600">
               {tasbeehCount > 0 ? `${tasbeehCount} Total` : 'Dhikr Counter'}
             </p>
           </div>
         </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-amber-300/80" aria-hidden="true" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
       </button>
     </section>
   );

@@ -237,17 +237,17 @@ export default function CustomWallpaperEditorModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-editor-title"
-      className={`fixed inset-x-0 top-0 z-50 flex flex-col bg-[#0b0c0e] ${
+      className={`fixed inset-x-0 top-0 z-50 flex flex-col bg-slate-50 ${
         hasBottomNav ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'bottom-0'
       }`}
     >
       {/* Top Bar */}
-      <header className="flex shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111317] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
+      <header className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
         <div className="min-w-0">
-          <h2 id="custom-editor-title" className="truncate text-sm font-semibold text-white sm:text-base">
+          <h2 id="custom-editor-title" className="truncate text-sm font-semibold text-slate-900 sm:text-base">
             Customize Lock Screen and Quran Verse
           </h2>
-          <p className="truncate text-xs text-zinc-300">
+          <p className="truncate text-xs text-slate-600">
             Align the Quran verse, pick a photo, and customize styling offline
           </p>
         </div>
@@ -256,7 +256,7 @@ export default function CustomWallpaperEditorModal({
           type="button"
           onClick={onClose}
           aria-label="Close custom wallpaper editor"
-          className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1d2026] text-zinc-100 transition hover:bg-[#272b33] active:scale-90"
+          className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 active:scale-90"
         >
           <X className="h-5 w-5" />
         </button>
@@ -273,7 +273,7 @@ export default function CustomWallpaperEditorModal({
           <div className="flex flex-col items-center gap-3 lg:sticky lg:top-2">
             <div
               ref={previewContainerRef}
-              className="relative flex aspect-[9/16] w-full max-w-[270px] flex-col overflow-hidden rounded-[2.25rem] border-[3px] border-zinc-700 bg-[#0b1713] shadow-2xl sm:max-w-[300px]"
+              className="relative flex aspect-[9/16] w-full max-w-[270px] flex-col overflow-hidden rounded-[2.25rem] border-[4px] border-slate-300 bg-[#0b1713] shadow-xl sm:max-w-[300px]"
             >
               {photoUrl ? (
                 <img
@@ -285,7 +285,7 @@ export default function CustomWallpaperEditorModal({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute inset-x-4 bottom-14 z-30 flex items-center justify-center rounded-xl border border-dashed border-emerald-400/60 bg-[#14161a] px-3 py-2 text-xs font-medium text-emerald-200 transition hover:border-emerald-300 hover:bg-[#1b1f25]"
+                  className="absolute inset-x-4 bottom-14 z-30 flex items-center justify-center rounded-xl border border-dashed border-emerald-400/70 bg-black/55 px-3 py-2 text-xs font-medium text-emerald-200 backdrop-blur-xs transition hover:border-emerald-300 hover:bg-black/70"
                 >
                   Tap to add photo (optional)
                 </button>
@@ -342,7 +342,7 @@ export default function CustomWallpaperEditorModal({
                 type="button"
                 onClick={() => setShowClockOverlay((prev) => !prev)}
                 aria-pressed={!showClockOverlay}
-                className="inline-flex min-h-10 touch-manipulation items-center rounded-full border border-zinc-700 bg-[#14161a] px-4 py-2 text-xs font-medium text-zinc-100 transition hover:bg-[#1f2329] active:scale-95"
+                className="inline-flex min-h-10 touch-manipulation items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 shadow-2xs transition hover:bg-slate-100 active:scale-95"
               >
                 {showClockOverlay ? 'Hide Clock' : 'Show Clock'}
               </button>
@@ -352,8 +352,8 @@ export default function CustomWallpaperEditorModal({
                 onClick={() => setShowQuranPreview((prev) => !prev)}
                 aria-pressed={showQuranPreview}
                 className={`inline-flex min-h-10 touch-manipulation items-center rounded-full border px-4 py-2 text-xs font-medium transition active:scale-95 ${showQuranPreview
-                    ? 'border-emerald-400 bg-[#162922] text-emerald-100'
-                    : 'border-zinc-700 bg-[#14161a] text-zinc-100 hover:bg-[#1f2329]'
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                   }`}
               >
                 Quran Preview
@@ -364,12 +364,12 @@ export default function CustomWallpaperEditorModal({
           {/* Editor Controls Column */}
           <div className="space-y-4">
             {/* 1. Local Photo Picker */}
-            <section className="rounded-2xl border border-zinc-700 bg-[#14161a] p-4">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-white">1. Background Photo</h3>
-                  <p className="truncate text-xs text-zinc-300">
-                    {photoName || 'Using dark emerald theme, or pick any photo'}
+                  <h3 className="text-sm font-semibold text-slate-900">1. Background Photo</h3>
+                  <p className="truncate text-xs text-slate-600">
+                    {photoName || 'Using dark emerald wallpaper, or pick any photo'}
                   </p>
                 </div>
 
@@ -392,7 +392,7 @@ export default function CustomWallpaperEditorModal({
                         });
                         setPhotoName('');
                       }}
-                      className="min-h-10 rounded-xl border border-zinc-600 bg-[#1d2026] px-3 py-2 text-xs font-medium text-zinc-100 transition hover:bg-[#272b33]"
+                      className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
                     >
                       Clear
                     </button>
@@ -401,7 +401,7 @@ export default function CustomWallpaperEditorModal({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-10 shrink-0 touch-manipulation items-center rounded-xl border border-emerald-500/50 bg-[#162922] px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-[#1e382e] active:scale-95"
+                    className="inline-flex min-h-10 shrink-0 touch-manipulation items-center rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 active:scale-95"
                   >
                     {photoUrl ? 'Change Photo' : 'Choose Photo'}
                   </button>
@@ -410,9 +410,9 @@ export default function CustomWallpaperEditorModal({
             </section>
 
             {/* 2. Quran Verse Alignment and Position */}
-            <section className="space-y-4 rounded-2xl border border-zinc-700 bg-[#14161a] p-4">
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-semibold text-slate-900">
                   2. Quran Verse Alignment and Placement
                 </h3>
 
@@ -422,7 +422,7 @@ export default function CustomWallpaperEditorModal({
                     onChangeQuranStyle?.(DEFAULT_QURAN_STYLE);
                     showToastMessage('success', 'Quran alignment reset to defaults');
                   }}
-                  className="rounded-lg border border-zinc-600 bg-[#1d2026] px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:bg-[#272b33]"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
                 >
                   Reset
                 </button>
@@ -430,7 +430,7 @@ export default function CustomWallpaperEditorModal({
 
               {/* Position Presets */}
               <div>
-                <p className="mb-2 text-xs font-medium text-zinc-300">Vertical Zone</p>
+                <p className="mb-2 text-xs font-medium text-slate-600">Vertical Zone</p>
                 <div className="grid grid-cols-3 gap-2">
                   {QURAN_POSITION_PRESETS.map((preset) => {
                     const active = preset.id === style.positionId;
@@ -443,8 +443,8 @@ export default function CustomWallpaperEditorModal({
                         }
                         aria-pressed={active}
                         className={`min-h-10 touch-manipulation rounded-xl border px-3 py-2 text-xs font-medium transition active:scale-95 ${active
-                            ? 'border-emerald-400 bg-[#162922] text-emerald-100'
-                            : 'border-zinc-700 bg-[#1a1d22] text-zinc-200 hover:border-zinc-500'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'
                           }`}
                       >
                         {preset.label}
@@ -457,10 +457,10 @@ export default function CustomWallpaperEditorModal({
               {/* Fine Vertical Offset Slider */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-medium text-zinc-300">
+                  <span className="font-medium text-slate-600">
                     Fine Vertical Offset (avoid clock or subject)
                   </span>
-                  <span className="tabular-nums text-white">
+                  <span className="tabular-nums font-semibold text-slate-900">
                     {style.verticalOffset > 0
                       ? `+${style.verticalOffset}%`
                       : `${style.verticalOffset}%`}
@@ -476,13 +476,13 @@ export default function CustomWallpaperEditorModal({
                   onChange={(event) =>
                     updateStyle({ verticalOffset: Number(event.target.value) })
                   }
-                  className="h-2 w-full cursor-pointer accent-emerald-500"
+                  className="h-2 w-full cursor-pointer accent-emerald-600"
                 />
               </div>
 
               {/* Text Alignment */}
               <div>
-                <p className="mb-2 text-xs font-medium text-zinc-300">Text Alignment</p>
+                <p className="mb-2 text-xs font-medium text-slate-600">Text Alignment</p>
                 <div className="grid grid-cols-3 gap-2">
                   {QURAN_ALIGN_PRESETS.map((preset) => {
                     const active = preset.id === style.alignment;
@@ -493,8 +493,8 @@ export default function CustomWallpaperEditorModal({
                         onClick={() => updateStyle({ alignment: preset.id })}
                         aria-pressed={active}
                         className={`min-h-10 touch-manipulation rounded-xl border px-3 py-2 text-xs font-medium transition active:scale-95 ${active
-                            ? 'border-emerald-400 bg-[#162922] text-emerald-100'
-                            : 'border-zinc-700 bg-[#1a1d22] text-zinc-200 hover:border-zinc-500'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'
                           }`}
                       >
                         {preset.label}
@@ -506,14 +506,14 @@ export default function CustomWallpaperEditorModal({
             </section>
 
             {/* 3. Quran Verse Font, Color, Size and Contrast */}
-            <section className="space-y-4 rounded-2xl border border-zinc-700 bg-[#14161a] p-4">
-              <h3 className="text-sm font-semibold text-white">
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+              <h3 className="text-sm font-semibold text-slate-900">
                 3. Quran Verse Style and Contrast
               </h3>
 
               {/* Font Style */}
               <div>
-                <p className="mb-2 text-xs font-medium text-zinc-300">Verse Font</p>
+                <p className="mb-2 text-xs font-medium text-slate-600">Verse Font</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {QURAN_FONT_PRESETS.map((preset) => {
                     const active = preset.id === style.fontId;
@@ -524,8 +524,8 @@ export default function CustomWallpaperEditorModal({
                         onClick={() => updateStyle({ fontId: preset.id })}
                         aria-pressed={active}
                         className={`min-h-10 touch-manipulation rounded-xl border px-3 py-2 text-xs transition active:scale-95 ${active
-                            ? 'border-emerald-400 bg-[#162922] font-semibold text-emerald-100'
-                            : 'border-zinc-700 bg-[#1a1d22] text-zinc-200 hover:border-zinc-500'
+                            ? 'border-emerald-500 bg-emerald-50 font-semibold text-emerald-800'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'
                           }`}
                         style={{
                           fontFamily: preset.fontFamily,
@@ -541,7 +541,7 @@ export default function CustomWallpaperEditorModal({
 
               {/* Text Color Presets */}
               <div>
-                <p className="mb-2 text-xs font-medium text-zinc-300">Verse Text Color</p>
+                <p className="mb-2 text-xs font-medium text-slate-600">Verse Text Color</p>
                 <div className="flex flex-wrap items-center gap-2.5">
                   {QURAN_COLOR_PRESETS.map((preset) => {
                     const active = preset.value === style.textColor;
@@ -553,8 +553,8 @@ export default function CustomWallpaperEditorModal({
                         aria-label={preset.label}
                         aria-pressed={active}
                         className={`h-9 w-9 touch-manipulation rounded-full border-2 transition active:scale-90 ${active
-                            ? 'scale-110 border-emerald-400 ring-2 ring-emerald-500/40'
-                            : 'border-zinc-500 hover:border-zinc-300'
+                            ? 'scale-110 border-emerald-600 ring-2 ring-emerald-500/30'
+                            : 'border-slate-300 hover:border-slate-500'
                           }`}
                         style={{ backgroundColor: preset.value }}
                       />
@@ -566,8 +566,8 @@ export default function CustomWallpaperEditorModal({
               {/* Verse Font Size Slider */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-medium text-zinc-300">Verse Size</span>
-                  <span className="tabular-nums text-white">{style.fontSize}px</span>
+                  <span className="font-medium text-slate-600">Verse Size</span>
+                  <span className="tabular-nums font-semibold text-slate-900">{style.fontSize}px</span>
                 </div>
                 <input
                   type="range"
@@ -579,16 +579,16 @@ export default function CustomWallpaperEditorModal({
                   onChange={(event) =>
                     updateStyle({ fontSize: Number(event.target.value) })
                   }
-                  className="h-2 w-full cursor-pointer accent-emerald-500"
+                  className="h-2 w-full cursor-pointer accent-emerald-600"
                 />
               </div>
 
               {/* Backdrop Card and Text Shadow Toggles */}
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div className="flex items-center justify-between rounded-xl border border-zinc-700 bg-[#1a1d22] px-3.5 py-2.5">
+                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
                   <div>
-                    <p className="text-xs font-medium text-white">Dark Card Scrim</p>
-                    <p className="text-[11px] text-zinc-300">High-contrast verse box</p>
+                    <p className="text-xs font-medium text-slate-900">Dark Card Scrim</p>
+                    <p className="text-[11px] text-slate-600">High-contrast verse box</p>
                   </div>
                   <button
                     type="button"
@@ -596,7 +596,7 @@ export default function CustomWallpaperEditorModal({
                     aria-label="Dark Card Scrim"
                     aria-checked={style.showScrim}
                     onClick={() => updateStyle({ showScrim: !style.showScrim })}
-                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors ${style.showScrim ? 'bg-emerald-500' : 'bg-zinc-600'
+                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors ${style.showScrim ? 'bg-emerald-600' : 'bg-slate-300'
                       }`}
                   >
                     <span
@@ -606,10 +606,10 @@ export default function CustomWallpaperEditorModal({
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-zinc-700 bg-[#1a1d22] px-3.5 py-2.5">
+                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
                   <div>
-                    <p className="text-xs font-medium text-white">Text Shadow</p>
-                    <p className="text-[11px] text-zinc-300">Crisp over bright photos</p>
+                    <p className="text-xs font-medium text-slate-900">Text Shadow</p>
+                    <p className="text-[11px] text-slate-600">Crisp over bright photos</p>
                   </div>
                   <button
                     type="button"
@@ -617,7 +617,7 @@ export default function CustomWallpaperEditorModal({
                     aria-label="Text Shadow"
                     aria-checked={style.textShadow}
                     onClick={() => updateStyle({ textShadow: !style.textShadow })}
-                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors ${style.textShadow ? 'bg-emerald-500' : 'bg-zinc-600'
+                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors ${style.textShadow ? 'bg-emerald-600' : 'bg-slate-300'
                       }`}
                   >
                     <span
@@ -630,27 +630,27 @@ export default function CustomWallpaperEditorModal({
             </section>
 
             {/* 4. Optional Custom Quote Overlay */}
-            <section className="rounded-2xl border border-zinc-700 bg-[#14161a] p-4">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setShowCustomTextPanel((prev) => !prev)}
                 className="flex w-full items-center justify-between text-left"
               >
                 <div>
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-slate-900">
                     4. Optional Extra Note or Name
                   </h3>
-                  <p className="text-xs text-zinc-300">
+                  <p className="text-xs text-slate-600">
                     Add a personal reminder or name onto the background photo
                   </p>
                 </div>
-                <span className="text-xs font-medium text-emerald-300">
+                <span className="text-xs font-semibold text-emerald-700">
                   {showCustomTextPanel ? 'Hide' : 'Show'}
                 </span>
               </button>
 
               {showCustomTextPanel && (
-                <div className="mt-4 space-y-3 border-t border-zinc-700 pt-3">
+                <div className="mt-4 space-y-3 border-t border-slate-200 pt-3">
                   <textarea
                     rows={2}
                     value={text}
@@ -662,7 +662,7 @@ export default function CustomWallpaperEditorModal({
                     }}
                     placeholder="Type an optional quote or reminder..."
                     maxLength={120}
-                    className="w-full resize-none rounded-xl border border-zinc-700 bg-[#0b0c0e] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
 
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -674,8 +674,8 @@ export default function CustomWallpaperEditorModal({
                           type="button"
                           onClick={() => setFontId(preset.id)}
                           className={`min-h-9 rounded-xl border px-2.5 py-1.5 text-xs ${active
-                              ? 'border-emerald-400 bg-[#162922] text-emerald-100'
-                              : 'border-zinc-700 bg-[#1a1d22] text-zinc-200'
+                              ? 'border-emerald-500 bg-emerald-50 font-semibold text-emerald-800'
+                              : 'border-slate-200 bg-slate-50 text-slate-700'
                             }`}
                           style={{
                             fontFamily: preset.fontFamily,
@@ -696,8 +696,8 @@ export default function CustomWallpaperEditorModal({
                         onClick={() => setTextColor(preset.value)}
                         aria-label={preset.label}
                         className={`h-7 w-7 rounded-full border-2 ${preset.value === textColor
-                            ? 'scale-110 border-emerald-400'
-                            : 'border-zinc-500'
+                            ? 'scale-110 border-emerald-600'
+                            : 'border-slate-300'
                           }`}
                         style={{ backgroundColor: preset.value }}
                       />
@@ -714,8 +714,8 @@ export default function CustomWallpaperEditorModal({
                           setVerticalOffset(0);
                         }}
                         className={`min-h-9 rounded-xl border px-2 py-1.5 text-xs ${preset.id === positionId
-                            ? 'border-emerald-400 bg-[#162922] text-emerald-100'
-                            : 'border-zinc-700 bg-[#1a1d22] text-zinc-200'
+                            ? 'border-emerald-500 bg-emerald-50 font-semibold text-emerald-800'
+                            : 'border-slate-200 bg-slate-50 text-slate-700'
                           }`}
                       >
                         {preset.label}
@@ -724,9 +724,9 @@ export default function CustomWallpaperEditorModal({
                   </div>
 
                   <div>
-                    <div className="mb-1 flex justify-between text-xs text-zinc-300">
+                    <div className="mb-1 flex justify-between text-xs text-slate-600">
                       <span>Note Size</span>
-                      <span>{fontSize}px</span>
+                      <span className="font-semibold text-slate-900">{fontSize}px</span>
                     </div>
                     <input
                       type="range"
@@ -735,17 +735,17 @@ export default function CustomWallpaperEditorModal({
                       step={2}
                       value={fontSize}
                       onChange={(event) => setFontSize(Number(event.target.value))}
-                      className="h-2 w-full cursor-pointer accent-emerald-500"
+                      className="h-2 w-full cursor-pointer accent-emerald-600"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-zinc-200">
+                  <div className="flex items-center justify-between text-xs text-slate-700">
                     <span>Note Shadow Contrast</span>
                     <input
                       type="checkbox"
                       checked={textShadowEnabled}
                       onChange={(event) => setTextShadowEnabled(event.target.checked)}
-                      className="h-4 w-4 accent-emerald-500"
+                      className="h-4 w-4 accent-emerald-600"
                     />
                   </div>
                 </div>
@@ -758,7 +758,7 @@ export default function CustomWallpaperEditorModal({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => handleSetWallpaper('lock')}
-                className="flex min-h-12 flex-[1.2] touch-manipulation items-center justify-center whitespace-nowrap rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98] disabled:bg-zinc-700 disabled:text-zinc-300"
+                className="flex min-h-12 flex-[1.2] touch-manipulation items-center justify-center whitespace-nowrap rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 active:scale-[0.98] disabled:bg-slate-300 disabled:text-slate-500"
               >
                 {busyAction === 'lock' ? 'Applying...' : 'Set as Lock Screen'}
               </button>
@@ -766,7 +766,7 @@ export default function CustomWallpaperEditorModal({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => handleSetWallpaper('both')}
-                className="flex min-h-12 flex-1 touch-manipulation items-center justify-center whitespace-nowrap rounded-2xl border border-emerald-500/50 bg-[#162922] px-4 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-[#1e382e] active:scale-[0.98] disabled:bg-zinc-800 disabled:text-zinc-400"
+                className="flex min-h-12 flex-1 touch-manipulation items-center justify-center whitespace-nowrap rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 active:scale-[0.98] disabled:bg-slate-100 disabled:text-slate-400"
               >
                 {busyAction === 'both' ? 'Applying...' : 'Set on Both'}
               </button>
@@ -777,7 +777,7 @@ export default function CustomWallpaperEditorModal({
 
       {/* Mobile Sticky Bottom Action Bar */}
       <footer
-        className={`fixed inset-x-0 z-40 border-t border-zinc-800 bg-[#111317] px-4 py-3 lg:hidden ${
+        className={`fixed inset-x-0 z-40 border-t border-slate-200 bg-white px-4 py-3 lg:hidden ${
           hasBottomNav
             ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]'
             : 'bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
@@ -788,7 +788,7 @@ export default function CustomWallpaperEditorModal({
             type="button"
             disabled={busyAction !== null}
             onClick={() => handleSetWallpaper('lock')}
-            className="flex min-h-11 flex-[1.2] touch-manipulation items-center justify-center whitespace-nowrap rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-[0.98] disabled:bg-zinc-700 disabled:text-zinc-300"
+            className="flex min-h-11 flex-[1.2] touch-manipulation items-center justify-center whitespace-nowrap rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700 active:scale-[0.98] disabled:bg-slate-300 disabled:text-slate-500"
           >
             {busyAction === 'lock' ? 'Applying...' : 'Set as Lock Screen'}
           </button>
@@ -797,7 +797,7 @@ export default function CustomWallpaperEditorModal({
             type="button"
             disabled={busyAction !== null}
             onClick={() => handleSetWallpaper('both')}
-            className="flex min-h-11 flex-1 touch-manipulation items-center justify-center whitespace-nowrap rounded-xl border border-emerald-500/50 bg-[#162922] px-3 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-[#1e382e] active:scale-[0.98] disabled:bg-zinc-800 disabled:text-zinc-400"
+            className="flex min-h-11 flex-1 touch-manipulation items-center justify-center whitespace-nowrap rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 active:scale-[0.98] disabled:bg-slate-100 disabled:text-slate-400"
           >
             {busyAction === 'both' ? 'Applying...' : 'Set on Both'}
           </button>

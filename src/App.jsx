@@ -433,34 +433,34 @@ export default function App() {
   }, [isNative, isNotFound, isDonatePage, isWallpapersPage, showPrivacyModal, showCustomEditor, selectedWallpaper, activeCategory]);
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-[#0b0c0e] text-zinc-100">
+    <div className="min-h-dvh overflow-x-clip bg-slate-50 text-slate-900">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-zinc-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         {copy.skipToContent}
       </a>
       {/* Sticky header and filter bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-800 bg-[#111317]">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-col gap-3.5 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-3">
             {/* Clickable Logo */}
             <button
               type="button"
               onClick={handleGoHome}
-              className="flex min-w-0 touch-manipulation items-center gap-3 rounded-xl p-1 text-left transition hover:bg-[#1a1d22] active:scale-[0.98]"
+              className="flex min-w-0 touch-manipulation items-center gap-3 rounded-xl p-1 text-left transition hover:bg-slate-100 active:scale-[0.98]"
             >
               <img
                 src="/favicon.svg"
                 alt=""
                 aria-hidden="true"
-                className="h-9 w-9 shrink-0 rounded-xl border border-zinc-700"
+                className="h-9 w-9 shrink-0 rounded-xl border border-slate-200 shadow-xs"
               />
               <div className="min-w-0">
-                <h1 className="text-base font-semibold leading-tight tracking-tight text-white sm:text-lg">
+                <h1 className="text-base font-semibold leading-tight tracking-tight text-slate-900 sm:text-lg">
                   SabeelLock
                 </h1>
-                <p className="text-[11px] leading-snug text-zinc-300 sm:text-xs">
+                <p className="text-[11px] leading-snug text-slate-600 sm:text-xs">
                   {copy.tagline}
                 </p>
               </div>
@@ -476,11 +476,11 @@ export default function App() {
                   aria-label={copy.nav.langSwitchAria}
                   className={`inline-flex min-h-10 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition active:scale-95 sm:text-sm ${
                     webLang === 'hinglish'
-                      ? 'border-emerald-400/60 bg-[#162922] text-emerald-100 hover:bg-[#1e382e]'
-                      : 'border-zinc-700 bg-[#1a1d22] text-zinc-100 hover:border-zinc-500 hover:bg-[#23272e]'
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                 >
-                  <Languages className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                  <Languages className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                   <span>{copy.nav.langSwitchButton}</span>
                 </button>
               )}
@@ -489,7 +489,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleOpenWallpapers}
-                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full border border-zinc-700 bg-[#1a1d22] px-4 py-2 text-xs font-semibold text-zinc-100 transition hover:border-zinc-500 hover:bg-[#23272e] active:scale-95 sm:text-sm"
+                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 active:scale-95 sm:text-sm"
                 >
                   {copy.nav.wallpapers} ({wallpapersData.length})
                 </button>
@@ -498,7 +498,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleOpenDonate}
-                className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full border border-rose-400/50 bg-[#2a171e] px-4 py-2 text-xs font-semibold text-rose-100 transition hover:bg-[#381e27] active:scale-95 sm:text-sm"
+                className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 active:scale-95 sm:text-sm"
               >
                 {copy.nav.donate}
               </button>
@@ -507,7 +507,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowCustomEditor(true)}
-                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95 sm:text-sm"
+                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95 sm:text-sm"
                 >
                   {copy.nav.createCustom}
                 </button>
@@ -519,7 +519,7 @@ export default function App() {
                   onClick={() => setMobileMenuOpen((prev) => !prev)}
                   aria-expanded={mobileMenuOpen}
                   aria-label="Toggle navigation menu"
-                  className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1a1d22] text-zinc-100 transition hover:bg-[#23272e] active:scale-90"
+                  className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 active:scale-90"
                 >
                   {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                 </button>
@@ -536,11 +536,11 @@ export default function App() {
                   aria-label={copy.nav.langSwitchAria}
                   className={`inline-flex min-h-10 touch-manipulation items-center gap-1 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-semibold transition active:scale-95 ${
                     webLang === 'hinglish'
-                      ? 'border-emerald-400/60 bg-[#162922] text-emerald-100'
-                      : 'border-zinc-700 bg-[#1a1d22] text-zinc-100'
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
-                  <Languages className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  <Languages className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                   <span>{copy.nav.langSwitchButton}</span>
                 </button>
               )}
@@ -549,7 +549,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowCustomEditor(true)}
-                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 active:scale-95"
+                  className="inline-flex min-h-10 touch-manipulation items-center whitespace-nowrap rounded-full bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95"
                 >
                   {copy.nav.createShort}
                 </button>
@@ -560,7 +560,7 @@ export default function App() {
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-expanded={mobileMenuOpen}
                 aria-label="Toggle navigation menu"
-                className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1a1d22] text-zinc-100 transition hover:bg-[#23272e] active:scale-90"
+                className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 active:scale-90"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
@@ -571,7 +571,7 @@ export default function App() {
           {mobileMenuOpen && (
             <nav
               aria-label="Mobile menu"
-              className={`grid grid-cols-2 gap-2 rounded-2xl border border-zinc-700 bg-[#16191e] p-2.5 ${
+              className={`grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2.5 ${
                 isNative ? '' : 'sm:hidden'
               }`}
             >
@@ -579,7 +579,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleGoHome}
-                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-white active:scale-95"
+                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 active:scale-95"
                 >
                   {copy.nav.home}
                 </button>
@@ -588,7 +588,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={isNative ? handleGoHome : handleOpenWallpapers}
-                className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-white active:scale-95"
+                className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 active:scale-95"
               >
                 {isNative
                   ? `${copy.nav.gallery} (${wallpapersData.length})`
@@ -602,7 +602,7 @@ export default function App() {
                     setMobileMenuOpen(false);
                     setShowCustomEditor(true);
                   }}
-                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-emerald-500/50 bg-[#162922] px-3 py-2 text-xs font-semibold text-emerald-100 active:scale-95"
+                  className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 active:scale-95"
                 >
                   {copy.nav.createCustom}
                 </button>
@@ -611,18 +611,18 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleOpenDonate}
-                className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-rose-400/50 bg-[#2a171e] px-3 py-2 text-xs font-semibold text-rose-100 active:scale-95"
+                className="flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 active:scale-95"
               >
                 {copy.nav.donate}
               </button>
 
               {isNative && (
-                <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-zinc-700 bg-[#1d2026] px-3.5 py-2.5">
+                <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white">
+                    <p className="truncate text-xs font-semibold text-slate-900">
                       Auto-Change Quran Verse on Every Lock
                     </p>
-                    <p className="truncate text-[11px] text-zinc-300">
+                    <p className="truncate text-[11px] text-slate-600">
                       {quranAutoEnabled
                         ? `${nativeQuranStatus.currentVerseRef} · ${nativeQuranStatus.currentVerseNumber.toLocaleString()}/${nativeQuranStatus.totalVerses.toLocaleString()} (No repeats)`
                         : 'Paused · Tap switch to resume'}
@@ -636,8 +636,8 @@ export default function App() {
                     aria-label="Auto-Change Quran Verse on Every Lock"
                     disabled={togglingQuran}
                     onClick={handleToggleQuranAuto}
-                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors disabled:bg-zinc-700 ${
-                      quranAutoEnabled ? 'bg-emerald-500' : 'bg-zinc-600'
+                    className={`relative inline-flex h-7 w-12 shrink-0 touch-manipulation items-center rounded-full transition-colors disabled:bg-slate-300 ${
+                      quranAutoEnabled ? 'bg-emerald-600' : 'bg-slate-300'
                     }`}
                   >
                     <span
@@ -655,7 +655,7 @@ export default function App() {
                   setMobileMenuOpen(false);
                   setShowPrivacyModal(true);
                 }}
-                className="col-span-2 flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-zinc-700 bg-[#1d2026] px-3 py-2 text-xs font-medium text-zinc-200 active:scale-95"
+                className="col-span-2 flex min-h-10 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 active:scale-95"
               >
                 {copy.nav.privacyFull}
               </button>
@@ -694,22 +694,22 @@ export default function App() {
           <section
             id="wallpapers-section"
             aria-labelledby="wallpapers-section-heading"
-            className="mt-6 scroll-mt-24 rounded-3xl border border-zinc-700 bg-[#14161a] p-6 sm:p-8"
+            className="mt-6 scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
           >
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
-                <span className="inline-flex items-center rounded-full border border-emerald-400/40 bg-[#162922] px-3 py-1 text-xs font-semibold text-emerald-200">
+                <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                   {copy.wallpapersSection.badge}
                 </span>
                 <h2
                   id="wallpapers-section-heading"
-                  className="mt-3 text-lg font-semibold tracking-tight text-white sm:text-xl"
+                  className="mt-3 text-lg font-semibold tracking-tight text-slate-900 sm:text-xl"
                 >
                   {copy.wallpapersSection.heading(wallpapersData.length)}
                 </h2>
               </div>
 
-              <p className="text-xs text-zinc-300 sm:text-sm">
+              <p className="text-xs text-slate-600 sm:text-sm">
                 {copy.wallpapersSection.subtitle}
               </p>
             </div>
@@ -747,10 +747,10 @@ export default function App() {
           {/* Wallpapers Section */}
           <section aria-labelledby="android-wallpapers-heading" className="flex flex-col gap-3.5">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="android-wallpapers-heading" className="text-sm font-semibold text-white sm:text-base">
+              <h2 id="android-wallpapers-heading" className="text-sm font-semibold text-slate-900 sm:text-base">
                 Wallpapers
               </h2>
-              <span className="text-xs text-zinc-400">
+              <span className="text-xs text-slate-500">
                 Tap any wallpaper to preview or customize
               </span>
             </div>
@@ -772,7 +772,7 @@ export default function App() {
 
       {/* Mobile-Optimized Footer */}
       <footer
-        className={`border-t border-zinc-800 bg-[#111317] px-4 py-6 sm:px-6 lg:px-8 ${
+        className={`border-t border-slate-200 bg-white px-4 py-6 sm:px-6 lg:px-8 ${
           showBottomNav ? 'pb-24' : 'pb-8'
         }`}
       >
@@ -781,20 +781,20 @@ export default function App() {
             <button
               type="button"
               onClick={handleGoHome}
-              className="text-sm font-semibold text-white transition hover:text-emerald-300"
+              className="text-sm font-semibold text-slate-900 transition hover:text-emerald-700"
             >
               SabeelLock
             </button>
-            <p className="mt-1 text-xs text-zinc-300">
+            <p className="mt-1 text-xs text-slate-500">
               &copy; {new Date().getFullYear()} SabeelLock
             </p>
           </div>
 
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-zinc-200">
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-600">
             <button
               type="button"
               onClick={handleGoHome}
-              className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
+              className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-700"
             >
               {isNative ? copy.nav.gallery : copy.nav.home}
             </button>
@@ -802,7 +802,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleOpenWallpapers}
-                className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
+                className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-700"
               >
                 {copy.nav.wallpapers}
               </button>
@@ -811,7 +811,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowCustomEditor(true)}
-                className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
+                className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-700"
               >
                 {copy.nav.createCustom.replace('+ ', '')}
               </button>
@@ -819,14 +819,14 @@ export default function App() {
             <button
               type="button"
               onClick={handleOpenDonate}
-              className="min-h-10 touch-manipulation px-2 transition hover:text-rose-300"
+              className="min-h-10 touch-manipulation px-2 transition hover:text-rose-600"
             >
               {copy.nav.donate}
             </button>
             <button
               type="button"
               onClick={() => setShowPrivacyModal(true)}
-              className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-300"
+              className="min-h-10 touch-manipulation px-2 transition hover:text-emerald-700"
             >
               {copy.nav.privacyShort}
             </button>

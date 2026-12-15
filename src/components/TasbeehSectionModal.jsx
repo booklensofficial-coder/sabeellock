@@ -103,16 +103,16 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
       role="dialog"
       aria-modal="true"
       aria-labelledby="tasbeeh-section-title"
-      className={`fixed inset-x-0 top-0 z-50 flex flex-col bg-[#0b0c0e] ${
+      className={`fixed inset-x-0 top-0 z-50 flex flex-col bg-slate-50 ${
         hasBottomNav ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'bottom-0'
       }`}
     >
-      <header className="flex shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111317] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <header className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="min-w-0">
-          <h2 id="tasbeeh-section-title" className="truncate text-base font-semibold text-white">
+          <h2 id="tasbeeh-section-title" className="truncate text-base font-semibold text-slate-900">
             Digital Tasbeeh
           </h2>
-          <p className="truncate text-xs text-zinc-300">
+          <p className="truncate text-xs text-slate-600">
             Total lifetime dhikr: {totalCount.toLocaleString()}
           </p>
         </div>
@@ -125,8 +125,8 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
             aria-label="Toggle haptic feedback"
             className={`flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
               vibrateEnabled
-                ? 'border-emerald-400/50 bg-[#162922] text-emerald-100'
-                : 'border-zinc-700 bg-[#1d2026] text-zinc-300'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-slate-200 bg-slate-100 text-slate-700'
             }`}
           >
             <Vibrate className="h-4 w-4" />
@@ -137,7 +137,7 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
             type="button"
             onClick={onClose}
             aria-label="Close Tasbeeh"
-            className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-zinc-700 bg-[#1d2026] text-zinc-100 transition hover:bg-[#272b33] active:scale-90"
+            className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 active:scale-90"
           >
             <X className="h-5 w-5" />
           </button>
@@ -160,8 +160,8 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
                   }}
                   className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition active:scale-95 ${
                     selected
-                      ? 'border-emerald-400 bg-emerald-500 text-zinc-950'
-                      : 'border-zinc-700 bg-[#14161a] text-zinc-200 hover:bg-[#1d2026]'
+                      ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   {item.label}
@@ -171,17 +171,17 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
           </div>
 
           {/* Active Dhikr Card */}
-          <div className="rounded-3xl border border-zinc-800 bg-[#14161a] p-5 text-center">
-            <p dir="rtl" lang="ar" className="font-arabic text-3xl leading-relaxed text-white">
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-sm">
+            <p dir="rtl" lang="ar" className="font-arabic text-3xl leading-relaxed text-slate-900">
               {activeDhikr.arabic}
             </p>
-            <p className="mt-1.5 text-sm font-semibold text-emerald-300">{activeDhikr.label}</p>
-            <p className="mt-0.5 text-xs text-zinc-300">{activeDhikr.meaning}</p>
+            <p className="mt-1.5 text-sm font-semibold text-emerald-700">{activeDhikr.label}</p>
+            <p className="mt-0.5 text-xs text-slate-600">{activeDhikr.meaning}</p>
           </div>
 
           {/* Target Selector */}
-          <div className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-[#14161a] px-3.5 py-2.5">
-            <span className="text-xs font-medium text-zinc-300">Target per round</span>
+          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm">
+            <span className="text-xs font-medium text-slate-700">Target per round</span>
             <div className="flex items-center gap-1.5">
               {TARGET_OPTIONS.map((opt) => (
                 <button
@@ -193,8 +193,8 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
                   }}
                   className={`min-h-8 rounded-lg border px-2.5 text-xs font-semibold transition ${
                     target === opt
-                      ? 'border-emerald-400 bg-[#162922] text-emerald-100'
-                      : 'border-zinc-700 bg-[#1b1f25] text-zinc-300'
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   {opt === 0 ? '∞' : opt}
@@ -210,16 +210,16 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
             type="button"
             onClick={handleTap}
             aria-label={`Count ${activeDhikr.label}`}
-            className="relative flex h-56 w-56 touch-manipulation select-none flex-col items-center justify-center rounded-full border-4 border-emerald-500/50 bg-gradient-to-b from-[#162922] to-[#111519] shadow-[0_0_60px_-15px_rgba(16,185,129,0.45)] transition active:scale-95"
+            className="relative flex h-56 w-56 touch-manipulation select-none flex-col items-center justify-center rounded-full border-4 border-emerald-300 bg-gradient-to-b from-emerald-50 to-white shadow-[0_14px_45px_-12px_rgba(16,185,129,0.28)] transition active:scale-95"
           >
-            <span className="text-6xl font-bold tabular-nums text-white">{count}</span>
-            <span className="mt-1 text-xs font-medium text-emerald-200">
+            <span className="text-6xl font-bold tabular-nums text-slate-900">{count}</span>
+            <span className="mt-1 text-xs font-medium text-emerald-700">
               {target > 0 ? `of ${target}` : 'Tap to count'}
             </span>
             {target > 0 && (
-              <div className="mt-3 h-1.5 w-28 overflow-hidden rounded-full bg-zinc-800">
+              <div className="mt-3 h-1.5 w-28 overflow-hidden rounded-full bg-slate-200">
                 <div
-                  className="h-full rounded-full bg-emerald-400 transition-all duration-150"
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-150"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -227,15 +227,15 @@ export default function TasbeehSectionModal({ open, onClose, onStateChange, hasB
           </button>
 
           <div className="flex items-center gap-4">
-            <div className="rounded-xl border border-zinc-800 bg-[#14161a] px-4 py-2 text-center">
-              <p className="text-[11px] text-zinc-400">Rounds</p>
-              <p className="text-sm font-semibold text-white">{rounds}</p>
+            <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-center shadow-sm">
+              <p className="text-[11px] text-slate-500">Rounds</p>
+              <p className="text-sm font-semibold text-slate-900">{rounds}</p>
             </div>
 
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-zinc-700 bg-[#14161a] px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-[#1f2329] active:scale-95"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 active:scale-95"
             >
               <RotateCcw className="h-4 w-4" />
               Reset Round
