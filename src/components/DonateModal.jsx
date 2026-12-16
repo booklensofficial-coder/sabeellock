@@ -66,6 +66,10 @@ export default function DonateModal({ open, onClose }) {
           Scan using any UPI or QR scanner
         </p>
 
+        <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-center text-[11px] leading-relaxed text-amber-900">
+          Goal: ₹11,700 needed. Every donation is listed on the Donation page, and every supporter&apos;s name + Instagram @username is included in the app.
+        </p>
+
         <button
           type="button"
           onClick={onClose}

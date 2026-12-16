@@ -45,6 +45,13 @@ export default function SupportMissionSection({
               {copy.bodyAfterHadith}
             </p>
 
+            {copy.goalStatementBody && (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
+                <p className="font-semibold text-amber-900">{copy.goalStatementTitle}</p>
+                <p className="mt-1 text-slate-700">{copy.goalStatementBody}</p>
+              </div>
+            )}
+
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
               <div className="space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">

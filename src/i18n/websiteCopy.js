@@ -54,6 +54,9 @@ export const WEBSITE_COPY = {
         '"Convey from me, even if it is one verse" (Sahih al-Bukhari), and "Charity does not decrease wealth" (Sahih Muslim).',
       bodyAfterHadith:
         'Every small Sadaqah helps keep this project alive, ad-free, and accessible without barriers so every Muslim can receive a reminder of Allah every day.',
+      goalStatementTitle: 'Funding Goal: ₹11,700 Needed',
+      goalStatementBody:
+        'We need ₹11,700 in total to bring SabeelLock to Google Play and keep it running free for everyone. Every single donation—big or small—will be listed transparently on the Donation page, and every supporter’s name along with their Instagram @username will be included inside the SabeelLock app. Please donate to make this happen.',
       apkLabel: 'Your Sabeel on Android',
       apkText:
         'Download the free offline Android app for all 6,236 non-repeating Quran ayahs on every lock, the full 114-Surah Quran reader (Arabic, Transliteration & Hinglish), and a Digital Tasbeeh.',
@@ -62,12 +65,12 @@ export const WEBSITE_COPY = {
       sadaqahPill: '100% Voluntary',
       sadaqahHeading: 'Join Hands to Spread the Quran',
       sadaqahHighlights: [
-        'Starts from even ₹1 via any UPI app',
-        'Helps bring SabeelLock to the Google Play Store',
-        'Keeps the app ad-free and open to every Muslim',
+        'Goal: ₹11,700 needed to launch on Google Play',
+        'Every donation is listed on the Donation page',
+        'Every donor name + Instagram @username included in the app',
       ],
       sadaqahCta: 'Spread the Quran & Earn Naiki',
-      sadaqahSubtext: 'Give even ₹1 of Sadaqah via UPI and earn ongoing Naiki.',
+      sadaqahSubtext: 'Please donate—even ₹1 via UPI—to help us reach ₹11,700.',
       roadmapBadge: 'Inside the App',
       roadmapHeading: 'Everything Built for Daily Ibadah',
       roadmapSubtitle: '100% offline, accurate, and built without any barrier.',
@@ -103,7 +106,19 @@ export const WEBSITE_COPY = {
       hadithAfter:
         ' and beneficial knowledge that continues to benefit people. Every time someone reads even one ayah because you helped keep this app alive, your goodwill remains written for you, multiplied hundreds of times over in the Aakhirah.',
       para3:
-        'There is no fixed amount and no pressure. Give purely out of your own goodwill, whether ₹1, ₹51, or whatever your heart intends, by choosing an amount below or scanning the QR in your UPI app.',
+        'We need ₹11,700 in total to launch SabeelLock on Google Play and keep it running ad-free. Every single donation is transparently listed below on this Donation page, and we will include every supporter’s name along with their Instagram @username inside the SabeelLock app. Please donate—whether ₹1, ₹51, or whatever your heart intends—to make this happen.',
+      goalBoxTitle: 'Goal: ₹11,700 Needed to Make This Happen',
+      goalRaisedLabel: (raised, goal) => `₹${raised.toLocaleString('en-IN')} raised of ₹${goal.toLocaleString('en-IN')} target`,
+      goalRemainingLabel: (remaining) => `₹${remaining.toLocaleString('en-IN')} remaining`,
+      goalPromise:
+        '100% Transparent: Every single donation is recorded on this Donation page, and every donor’s name + Instagram @username is featured inside the app.',
+      upiNoteTip:
+        'Tip: Mention your Name and Instagram @username in the UPI payment note so we can add your credit on the Donation page and inside the app.',
+      donorsHeading: 'Every Donation & App Supporters',
+      donorsSubheading:
+        'Every contributor’s name and Instagram @username will be honored here and inside the SabeelLock app.',
+      donorsEmpty:
+        'No donations listed yet—be the first to contribute toward our ₹11,700 goal and have your name + Instagram @username featured here and in the app.',
       pillars: [
         {
           title: 'Launch on Google Play Store',
@@ -217,6 +232,9 @@ export const WEBSITE_COPY = {
         '"Meri taraf se pahunchao, chahe ek hi aayat kyun na ho" (Sahih al-Bukhari), aur "Sadqa maal ko kam nahi karta" (Sahih Muslim).',
       bodyAfterHadith:
         'Har chhota sa Sadaqah is project ko zinda, ad-free aur bina kisi rukawat ke har Musalman tak pahunchane mein madad karta hai, taaki har kisi ko roz Allah ki yaad mil sake.',
+      goalStatementTitle: 'Funding Goal: ₹11,700 Ki Zaroorat Hai',
+      goalStatementBody:
+        'SabeelLock ko Google Play par launch karne aur sabke liye bilkul free chalane ke liye hamein kul ₹11,700 ki zaroorat hai. Har ek donation—chahe chhota ho ya bada—Donation page par clearly mention kiya jayega, aur har donor ka naam unke Instagram @username ke saath SabeelLock app ke andar shamil kiya jayega. Isey poora karne ke liye zaroor donate karein.',
       apkLabel: 'Android par Aapki Sabeel',
       apkText:
         'Free offline Android app download karein jismein har lock par 6,236 bina repeat aayatein, poora 114-Surah Quran (Arabic, Transliteration & Hinglish), aur Digital Tasbeeh shamil hai.',
@@ -225,12 +243,12 @@ export const WEBSITE_COPY = {
       sadaqahPill: '100% Apni Marzi Se',
       sadaqahHeading: 'Quran Phailane ke Liye Haath Badhayein',
       sadaqahHighlights: [
-        'Kisi bhi UPI app se ₹1 se bhi shuru kar sakte hain',
-        'SabeelLock ko Google Play Store par launch karne mein madad milti hai',
-        'App ko hamesha ad-free aur har Musalman ke liye bilkul muft rakhta hai',
+        'Goal: Google Play launch ke liye ₹11,700 ki zaroorat hai',
+        'Har ek donation Donation page par mention kiya jayega',
+        'Har donor ka naam + Instagram @username app mein shamil hoga',
       ],
       sadaqahCta: 'Quran Phailayein aur Naiki Kamayein',
-      sadaqahSubtext: 'UPI se ₹1 ka bhi Sadaqah dein aur jari rehne wali Naiki kamayein.',
+      sadaqahSubtext: '₹11,700 poora karne ke liye please ₹1 se bhi donate karein.',
       roadmapBadge: 'App ke Features',
       roadmapHeading: 'Rozana Ibadah ke Liye Sab Kuch Ek Jagah',
       roadmapSubtitle: '100% offline, sahi Quran text, aur bina kisi rukawat ke.',
@@ -266,7 +284,19 @@ export const WEBSITE_COPY = {
       hadithAfter:
         ' aur woh ilm shamil hai jisse logon ko faida hota rahe. Jab bhi koi aapki madad ki wajah se ek aayat bhi padhega, aapki neki likhi jaati rahegi aur Aakhirah mein uska ajr kai sau guna badhkar milega.',
       para3:
-        'Koi fixed raqam nahi hai aur koi zabardasti nahi. Dil se sirf Allah ki khushi ke liye dein, chahe ₹1 ho, ₹51 ho, ya jo bhi aapka dil chahe, neeche amount chunein ya apne UPI app se QR scan karein.',
+        'SabeelLock ko Google Play par launch karne aur bina ads free chalane ke liye hamein kul ₹11,700 ki zaroorat hai. Har ek donation is Donation page par mention kiya jayega, aur har supporter ka naam unke Instagram @username ke saath SabeelLock app mein bhi shamil kiya jayega. Isey mumkin banane ke liye please dil se donate karein—chahe ₹1 ho, ₹51 ho, ya jo bhi aap chaahein.',
+      goalBoxTitle: 'Target: Isey Poora Karne ke Liye ₹11,700 Ki Zaroorat Hai',
+      goalRaisedLabel: (raised, goal) => `₹${goal.toLocaleString('en-IN')} mein se ₹${raised.toLocaleString('en-IN')} jama hue`,
+      goalRemainingLabel: (remaining) => `₹${remaining.toLocaleString('en-IN')} baaki hain`,
+      goalPromise:
+        '100% Shaffaf (Transparent): Har ek donation is Donation page par likha jayega, aur har donor ka naam + Instagram @username app ke andar bhi shamil hoga.',
+      upiNoteTip:
+        'Tip: UPI payment note mein apna Naam aur Instagram @username zaroor likhein taaki hum aapka naam Donation page aur app mein add kar sakein.',
+      donorsHeading: 'Har Ek Donation aur App Supporters',
+      donorsSubheading:
+        'Har madad karne wale ka naam aur Instagram @username yahan aur SabeelLock app mein izzat se shamil kiya jayega.',
+      donorsEmpty:
+        'Abhi tak koi donation list nahi hua hai—hamare ₹11,700 ke goal mein pehle supporter banein aur apna naam + Instagram @username yahan aur app mein paayein.',
       pillars: [
         {
           title: 'Google Play Store par Launch',

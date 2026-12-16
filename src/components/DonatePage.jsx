@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { ArrowLeft, BookOpen, Globe, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, BookOpen, Globe, HeartHandshake, ShieldCheck, Target } from 'lucide-react';
 import LockWallpaper from '../plugins/lockWallpaper';
 import { DONATE_QR_IMAGE, WEBSITE_UPI_ID, WEBSITE_UPI_PAYEE } from '../config';
 import { WEBSITE_COPY } from '../i18n/websiteCopy';
@@ -8,6 +8,9 @@ import { isNativeApp } from '../utils/platform';
 
 const AMOUNT_PRESETS = ['', '1', '51', '101', '251', '501'];
 const PILLAR_ICONS = [Globe, BookOpen, ShieldCheck];
+const DONATION_GOAL_INR = 11700;
+// Add each donation here as { name: 'Donor Name', instagram: '@username', amount: 100, date: '16 Dec 2026' }
+const DONATIONS = [];
 
 function sanitizeAmount(raw) {
   const cleaned = raw.replace(/[^0-9.]/g, '');
@@ -76,6 +79,12 @@ export default function DonatePage({
   }, [standardUpiUri, validAmount]);
 
   const displayedQr = validAmount && qrDataUrl ? qrDataUrl : DONATE_QR_IMAGE;
+  const totalRaised = useMemo(
+    () => DONATIONS.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0),
+    []
+  );
+  const remainingAmount = Math.max(0, DONATION_GOAL_INR - totalRaised);
+  const goalPercent = Math.min(100, Math.round((totalRaised / DONATION_GOAL_INR) * 100));
 
   return (
     <main
@@ -134,6 +143,35 @@ export default function DonatePage({
               </div>
             );
           })}
+        </div>
+
+        {/* Exact ₹11,700 Target & Transparency Statement */}
+        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-amber-900">
+              <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <h3 className="text-sm font-semibold">{copy.goalBoxTitle}</h3>
+            </div>
+            <span className="rounded-full border border-amber-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+              {copy.goalRemainingLabel(remainingAmount)}
+            </span>
+          </div>
+
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-amber-100">
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+              style={{ width: `${goalPercent}%` }}
+            />
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700">
+            <span>{copy.goalRaisedLabel(totalRaised, DONATION_GOAL_INR)}</span>
+            <span>{goalPercent}%</span>
+          </div>
+
+          <p className="mt-2.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
+            {copy.goalPromise}
+          </p>
         </div>
 
         <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.9fr] lg:items-start">
@@ -212,6 +250,12 @@ export default function DonatePage({
                 {copy.payButton}
               </a>
             )}
+
+            {copy.upiNoteTip && (
+              <p className="mt-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+                {copy.upiNoteTip}
+              </p>
+            )}
           </div>
 
           {/* Right column: Scannable QR (UPI ID Hidden) & Mission Note */}
@@ -238,6 +282,50 @@ export default function DonatePage({
             </div>
           </div>
         </div>
+
+        {/* Every Donation & In-App Instagram Credit Wall */}
+        <section
+          aria-labelledby="donors-list-heading"
+          className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
+        >
+          <div className="flex items-start gap-2.5">
+            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+            <div>
+              <h3 id="donors-list-heading" className="text-sm font-semibold text-slate-900 sm:text-base">
+                {copy.donorsHeading}
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{copy.donorsSubheading}</p>
+            </div>
+          </div>
+
+          {DONATIONS.length === 0 ? (
+            <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-5 text-center text-xs leading-relaxed text-slate-600 sm:text-sm">
+              {copy.donorsEmpty}
+            </div>
+          ) : (
+            <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {DONATIONS.map((donor, idx) => (
+                <li
+                  key={`${donor.name}-${donor.instagram || idx}`}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{donor.name}</p>
+                    {donor.instagram && (
+                      <p className="truncate text-xs font-medium text-emerald-700">
+                        {donor.instagram.startsWith('@') ? donor.instagram : `@${donor.instagram}`}
+                      </p>
+                    )}
+                    {donor.date && <p className="text-[11px] text-slate-500">{donor.date}</p>}
+                  </div>
+                  <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                    ₹{Number(donor.amount).toLocaleString('en-IN')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </section>
     </main>
   );
